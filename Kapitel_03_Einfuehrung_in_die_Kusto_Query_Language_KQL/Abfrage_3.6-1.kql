@@ -1,0 +1,9 @@
+// Abfrage 3.6-1: Die zehn Konten mit den meisten fehlgeschlagenen Anmeldungen der letzten 24 Stunden
+// Kapitel 3, Abschnitt 3.6: Ein erstes Gespräch mit den Daten
+
+// Top 10 Konten mit Fehlanmeldungen der letzten 24 Stunden
+SigninLogs
+| where TimeGenerated > ago(24h)
+| where ResultType != "0"
+| summarize Fehlversuche = count() by Identity
+| top 10 by Fehlversuche desc

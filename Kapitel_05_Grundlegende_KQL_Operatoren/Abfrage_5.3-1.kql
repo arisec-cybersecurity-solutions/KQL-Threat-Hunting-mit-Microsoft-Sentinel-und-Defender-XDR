@@ -1,0 +1,23 @@
+// Abfrage 5.3-1: Anmeldefehler und Conditional-Access-Änderungen mit union kombinieren
+// Kapitel 5, Abschnitt 5.3: Komplexe Filterbedingungen
+
+// Anmeldeereignisse und Änderungen an Conditional-Access-Richtlinien
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where (
+    (ResultType == "50074" and UserPrincipalName startswith "admin") // MFA-Anforderung für Admin-Konten
+    or
+    (ResultType == "50140" and Location == "DE") // "Angemeldet bleiben?"-Unterbrechung aus Deutschland
+)
+| project TimeGenerated, UserPrincipalName, ResultType, Location
+| union (
+    AuditLogs
+    | where TimeGenerated > ago(7d)
+    | where OperationName in~ (
+        "Add conditional access policy",
+        "Update conditional access policy",
+        "Delete conditional access policy"
+    )
+    | project TimeGenerated, OperationName, InitiatedBy, TargetResources
+)
+| sort by TimeGenerated desc

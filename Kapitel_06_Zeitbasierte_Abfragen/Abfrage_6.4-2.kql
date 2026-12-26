@@ -1,0 +1,6 @@
+// Abfrage 6.4-2: Ereignisse zwischen zwei festen Zeitpunkten
+// Kapitel 6, Abschnitt 6.4: Filtern nach Zeit
+
+// Ereignisse zwischen zwei spezifischen Zeitpunkten
+SigninLogs
+| where TimeGenerated between (datetime(2025-11-20) .. datetime(2025-11-21))

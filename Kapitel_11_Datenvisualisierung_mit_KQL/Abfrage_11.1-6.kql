@@ -1,0 +1,17 @@
+// Abfrage 11.1-6: Streudiagramm erfolgreicher gegen fehlgeschlagene Anmeldungen je Benutzer
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// Streudiagramm: Beziehung zwischen erfolgreichen und fehlgeschlagenen Anmeldungen pro Benutzer
+let timeRange = 14d;
+SigninLogs
+| where TimeGenerated > ago(timeRange)
+| summarize
+    SuccessfulLogins = countif(ResultType == 0),
+    FailedLogins = countif(ResultType != 0)
+by UserPrincipalName
+| where SuccessfulLogins > 0 and FailedLogins > 0
+| render scatterchart with (
+    xtitle = "Successful Sign-ins",
+    ytitle = "Failed Sign-ins",
+    title = "Sign-in Behavior per User"
+)

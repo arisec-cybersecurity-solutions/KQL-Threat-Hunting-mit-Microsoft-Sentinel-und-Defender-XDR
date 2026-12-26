@@ -1,0 +1,7 @@
+// Abfrage 5.5-1: Anmeldungen absteigend nach Zeit sortieren
+// Kapitel 5, Abschnitt 5.5: Sortieren und begrenzen mit sort by, take, top und distinct
+
+// Anmeldungen der letzten 8 Stunden, neueste zuerst
+SigninLogs
+| where TimeGenerated > ago(8h)
+| sort by TimeGenerated desc

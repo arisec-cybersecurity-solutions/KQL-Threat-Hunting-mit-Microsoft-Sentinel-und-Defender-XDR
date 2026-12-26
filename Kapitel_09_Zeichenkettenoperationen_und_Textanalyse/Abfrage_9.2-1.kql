@@ -1,0 +1,7 @@
+// Abfrage 9.2-1: Benutzernamen für die Auswertung normalisieren
+// Kapitel 9, Abschnitt 9.2: Groß-/Kleinschreibung
+
+// Normalisierung von Benutzernamen für konsistente Analyse
+SecurityEvent
+| extend NormalizedAccount = tolower(Account)
+| summarize EventCount = count() by NormalizedAccount

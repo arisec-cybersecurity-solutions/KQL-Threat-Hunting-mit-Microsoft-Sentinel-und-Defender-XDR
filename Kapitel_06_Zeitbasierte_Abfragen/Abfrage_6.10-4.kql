@@ -1,0 +1,15 @@
+// Abfrage 6.10-4: Anomalien im täglichen Syslog-Datenvolumen erkennen
+// Kapitel 6, Abschnitt 6.10: Trendanalyse und Anomalieerkennung
+
+// Anomalien im täglichen Datenvolumen von einer bestimmten Quelle erkennen
+Usage
+| where TimeGenerated > ago(30d)
+| where DataType == "Syslog"
+| make-series DataVolumeGB = sum(Quantity) / 1024 default=0
+          on TimeGenerated from ago(30d) to now() step 1d
+// Quantity ist in MB, daher Umrechnung in GB
+| extend (anomalies, score, baseline) = series_decompose_anomalies(DataVolumeGB, 2.0)
+// Threshold 2.0 = Sensitivität für Anomalien
+| mv-expand TimeGenerated, DataVolumeGB, anomalies, score, baseline
+| where anomalies != 0
+| project TimeGenerated, DataVolumeGB, baseline, score

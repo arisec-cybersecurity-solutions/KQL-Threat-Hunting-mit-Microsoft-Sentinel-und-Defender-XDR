@@ -1,0 +1,6 @@
+// Abfrage 9.8-2: Base64-verdächtige Zeichenfolgen in Befehlszeilen
+// Kapitel 9, Abschnitt 9.8: Komplexere Musterabgleiche mit regex-Operator
+
+// Suche nach Base64-codierten Strings in Befehlszeilen
+DeviceEvents
+| where ProcessCommandLine matches regex @"[A-Za-z0-9+/]{20,}={0,2}"

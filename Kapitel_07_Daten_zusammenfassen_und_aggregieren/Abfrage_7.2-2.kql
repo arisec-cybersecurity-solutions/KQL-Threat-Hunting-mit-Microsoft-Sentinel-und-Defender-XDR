@@ -1,0 +1,12 @@
+// Abfrage 7.2-2: Konten mit Fehlanmeldungen mit countif() ermitteln
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Konten mit Fehlanmeldungen: erfolgreiche und fehlgeschlagene Anmeldungen im Vergleich
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize
+    SuccessfulLogins = countif(ResultType == "0"),
+    FailedLogins = countif(ResultType != "0")
+    by UserPrincipalName
+| where FailedLogins > 0           // Nur Konten mit mindestens einer Fehlanmeldung
+| sort by FailedLogins desc        // Meiste Fehlanmeldungen zuerst

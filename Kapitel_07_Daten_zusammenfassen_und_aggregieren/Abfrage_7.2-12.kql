@@ -1,0 +1,6 @@
+// Abfrage 7.2-12: make_set() – App-Liste ohne Duplikate pro User
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+//Für jeden Benutzer wird eine Menge aller verschiedenen Apps angezeigt, bei denen er sich angemeldet hat.
+SigninLogs
+| summarize AppsSet = make_set(AppDisplayName) by UserPrincipalName

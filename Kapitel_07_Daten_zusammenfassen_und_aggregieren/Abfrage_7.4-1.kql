@@ -1,0 +1,18 @@
+// Abfrage 7.4-1: Erkennung von Brute-Force-Angriffen (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
+
+// Brute Force: viele Fehlversuche einer IP in kurzer Zeit
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where ResultType != 0 // 0 = Erfolg, alles andere = fehlgeschlagen
+| summarize
+    FailedLoginCount = count(),
+    FirstFailure = min(TimeGenerated),
+    LastFailure = max(TimeGenerated),
+    TargetAccounts = make_set(UserPrincipalName),
+    IPAddresses = make_set(IPAddress)
+  by IPAddress
+| where FailedLoginCount > 5
+| extend TimeDuration = LastFailure - FirstFailure
+| where TimeDuration < 1h // Viele Fehlversuche in kurzer Zeit
+| sort by FailedLoginCount desc

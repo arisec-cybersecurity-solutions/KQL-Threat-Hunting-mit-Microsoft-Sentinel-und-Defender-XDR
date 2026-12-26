@@ -1,0 +1,15 @@
+// Abfrage 12.6-1: Mit materialize(): die Teilabfrage wird nur einmal berechnet
+// Kapitel 12, Abschnitt 12.6: Materialisierung mit materialize() und let
+
+// Mit materialize() wird die Teilabfrage nur einmal ausgeführt
+let timeRange = 7d;
+let failedLogins = materialize(
+SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| where EventID == 4625
+);
+failedLogins
+| summarize FailedLoginCount = count() by Account
+| top 10 by FailedLoginCount;
+failedLogins
+| summarize FailedLoginCount = count() by bin(TimeGenerated, 1h)

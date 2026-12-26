@@ -1,0 +1,16 @@
+// Abfrage 8.7-6: Prüfen, welche Quellen Treffer liefern
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Welche Quellen liefern Fehlanmeldungen? (1 Tag)
+union isfuzzy=true
+    (SecurityEvent
+     | where EventID == 4625
+     | extend Source = "SecurityEvent"),
+    (DeviceLogonEvents
+     | where ActionType == "LogonFailed"
+     | extend Source = "DeviceLogonEvents"),
+    (SigninLogs
+     | where ResultType != "0"
+     | extend Source = "SigninLogs")
+| where TimeGenerated > ago(1d)
+| summarize FailedLogons = count() by Source

@@ -1,0 +1,40 @@
+// Abfrage 21.4-5: Auffällige Child-Prozesse von WINWORD.EXE anzeigen
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Auffällige Kindprozesse von WINWORD.EXE (Skripte, LOLBins)
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+let SuspiciousProcesses = dynamic([
+    "powershell.exe",
+    "powershell_ise.exe",
+    "pwsh.exe",
+    "cmd.exe",
+    "wscript.exe",
+    "cscript.exe",
+    "mshta.exe",
+    "rundll32.exe",
+    "regsvr32.exe",
+    "certutil.exe",
+    "curl.exe",
+    "bitsadmin.exe",
+    "wmic.exe"
+]);
+DeviceProcessEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| where InitiatingProcessFileName =~ "WINWORD.EXE"
+| where FileName in~ (SuspiciousProcesses)
+| project
+    Timestamp,
+    DeviceName,
+    AccountUpn,
+    FileName,
+    ProcessCommandLine,
+    FolderPath,
+    ProcessId,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessId
+| order by Timestamp asc

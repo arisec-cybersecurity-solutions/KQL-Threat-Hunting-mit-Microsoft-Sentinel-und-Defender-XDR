@@ -1,0 +1,16 @@
+// Abfrage 19.8-2: Alerts mit Produktquelle und Beweisstücken aus AlertInfo und AlertEvidence
+// Kapitel 19, Abschnitt 19.8: Incidents und Alerts in KQL
+
+AlertInfo
+| where TimeGenerated > ago(7d)
+| project AlertId, Title, Severity, ServiceSource, DetectionSource
+| join kind=inner (
+    AlertEvidence
+    | where TimeGenerated > ago(7d)
+    | project AlertId, EntityType, DeviceName, AccountUpn
+    ) on AlertId
+| summarize Entities = make_set(EntityType),
+            Devices = make_set_if(DeviceName, isnotempty(DeviceName)),
+            Accounts = make_set_if(AccountUpn, isnotempty(AccountUpn))
+            by AlertId, Title, Severity, ServiceSource, DetectionSource
+| order by ServiceSource asc

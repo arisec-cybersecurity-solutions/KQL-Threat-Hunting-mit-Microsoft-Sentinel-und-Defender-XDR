@@ -1,0 +1,9 @@
+// Abfrage 5.6-4: Spalten mit project-keep, project-rename und project-reorder aufbereiten
+// Kapitel 5, Abschnitt 5.6: Spaltenauswahl mit project
+
+// Spalten auswählen, umbenennen und neu anordnen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| project-keep TimeGenerated, UserPrincipalName, AppDisplayName, ResultType, IPAddress, Location
+| project-rename User = UserPrincipalName, App = AppDisplayName
+| project-reorder TimeGenerated, User, App, ResultType, IPAddress, Location

@@ -1,0 +1,15 @@
+// Abfrage 15.4-2: Auffällige Quell-IP-Adressen mit Authentifizierungsereignissen korrelieren
+// Kapitel 15, Abschnitt 15.4: Vorteile der Verwendung von ASIM mit KQL
+
+// Korrelation von Netzwerk- und Authentifizierungsereignissen
+let suspiciousIPs =
+materialize(
+    _Im_NetworkSession
+    | where TimeGenerated > ago(10d)
+    | summarize Connections=count() by SrcIpAddr
+    | where Connections > 10
+    | project SrcIpAddr
+);
+_Im_Authentication
+| where SrcIpAddr in (suspiciousIPs)
+| summarize FailedLogons=countif(EventResult != "Success") by User, SrcIpAddr

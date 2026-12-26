@@ -1,0 +1,6 @@
+// Abfrage 4.4-2: Zwei Workspaces mit union gemeinsam abfragen
+// Kapitel 4, Abschnitt 4.4: Workspace-übergreifende Abfragen
+
+// Anmeldungen der letzten Stunde aus zwei Workspaces
+union workspace("Sentinel-AriSec").SigninLogs, workspace("Workspace-Name").SigninLogs
+| where TimeGenerated > ago(1h)

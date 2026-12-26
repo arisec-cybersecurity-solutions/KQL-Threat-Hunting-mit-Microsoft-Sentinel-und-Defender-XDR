@@ -1,0 +1,17 @@
+// Abfrage 10.10-3: Benutzer ermitteln, die in beiden Ergebnismengen auftauchen
+// Kapitel 10, Abschnitt 10.10: Mengen vergleichen mit set_union(), set_intersect() und set_difference()
+
+// Benutzer, die Devices registriert haben
+let DeviceRegisterUsers = AuditLogs
+| where OperationName has "Register device"
+| project InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName);
+// Benutzer, bei denen Device-Zuweisungen erfolgreich waren
+let DeviceAssignUsers = AuditLogs
+| where LoggedByService has "Device Registration"
+| project InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName);
+// Schnittmenge der Benutzer
+let CommonUsers = set_intersect(
+    toscalar(DeviceRegisterUsers | summarize make_set(InitiatedByUser)),
+    toscalar(DeviceAssignUsers | summarize make_set(InitiatedByUser))
+);
+print CommonUsers

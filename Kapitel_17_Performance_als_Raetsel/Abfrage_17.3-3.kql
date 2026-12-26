@@ -1,0 +1,16 @@
+// Abfrage 17.3-3: Rätsel 3, Varianten A und B
+// Kapitel 17, Abschnitt 17.3: Vier Rätsel zum Üben
+
+// Variante A
+let Fehlversuche = SigninLogs
+    | where TimeGenerated > ago(15d) and ResultType != "0"
+    | summarize ProTag = count() by UserPrincipalName, Tag = startofday(TimeGenerated);
+Fehlversuche | where Tag == startofday(now())
+| join kind=inner (Fehlversuche | summarize Schnitt = avg(ProTag) by UserPrincipalName) on UserPrincipalName
+
+// Variante B: wie A, nur mit materialize()
+let Fehlversuche = materialize(SigninLogs
+    | where TimeGenerated > ago(15d) and ResultType != "0"
+    | summarize ProTag = count() by UserPrincipalName, Tag = startofday(TimeGenerated));
+Fehlversuche | where Tag == startofday(now())
+| join kind=inner (Fehlversuche | summarize Schnitt = avg(ProTag) by UserPrincipalName) on UserPrincipalName

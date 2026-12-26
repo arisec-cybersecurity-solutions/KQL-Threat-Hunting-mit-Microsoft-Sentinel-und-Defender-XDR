@@ -1,0 +1,8 @@
+// Abfrage 21.2-3: Phishing-Simulation 1 – Baseline Credential Harvest: Direkte Abfrage von UrlClickEvents
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Zugelassene Klicks auf die Phishing-URL
+UrlClickEvents
+| where Url has "https://www.attemplate.com"
+| where ActionType == "ClickAllowed"
+| project TimeGenerated, AccountUpn, ActionType, Url, Workload

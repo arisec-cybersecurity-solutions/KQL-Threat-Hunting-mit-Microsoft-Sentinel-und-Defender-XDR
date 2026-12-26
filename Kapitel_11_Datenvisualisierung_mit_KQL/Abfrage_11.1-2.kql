@@ -1,0 +1,8 @@
+// Abfrage 11.1-2: Zeitdiagramm der Anmeldungen pro Stunde
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// Anmeldungen pro Stunde der letzten 7 Tage als Zeitdiagramm
+SigninLogs
+| where TimeGenerated > ago(7d)
+| make-series LoginCount = count() default=0 on TimeGenerated from ago(7d) to now() step 1h
+| render timechart

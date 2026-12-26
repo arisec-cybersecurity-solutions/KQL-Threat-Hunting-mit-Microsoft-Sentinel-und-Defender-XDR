@@ -1,0 +1,6 @@
+// Abfrage 4.1-2: Alle Tabellen mit search nach einem Ausdruck durchsuchen
+// Kapitel 4, Abschnitt 4.1: Grundlegende Tabellenreferenz
+
+// Alle Tabellen des letzten Tages nach 10.0.0.129 durchsuchen
+search "10.0.0.129"
+| where TimeGenerated > ago(1d)

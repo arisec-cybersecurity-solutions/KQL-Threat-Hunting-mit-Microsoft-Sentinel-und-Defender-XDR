@@ -1,0 +1,69 @@
+// Abfrage 15.6-1: Vollständiger benutzerdefinierter NetworkSession-Parser für DeviceNetworkEvents
+// Kapitel 15, Abschnitt 15.6: Erstellen eigener ASIM-Parser
+
+// Benutzerdefinierter ASIM-ähnlicher NetworkSession-Parser für DeviceNetworkEvents
+let Parser = (
+    starttime:datetime = datetime(null),
+    endtime:datetime = datetime(null),
+    dstportnumber:int = int(null),
+    eventresult:string = "*"
+)
+{
+    DeviceNetworkEvents
+    | extend EventTime = coalesce(
+        todatetime(column_ifexists("TimeGenerated", datetime(null))),
+        todatetime(column_ifexists("Timestamp", datetime(null)))
+    )
+    | where isnull(starttime) or EventTime >= starttime
+    | where isnull(endtime) or EventTime <= endtime
+    | extend
+        SrcIpAddr = tostring(column_ifexists("LocalIP", "")),
+        SrcHostname = tostring(column_ifexists("DeviceName", "")),
+        DstIpAddr = tostring(column_ifexists("RemoteIP", "")),
+        DstHostname = tostring(column_ifexists("RemoteUrl", "")),
+        DstPortNumber = toint(column_ifexists("RemotePort", int(null))),
+        IpProtocol = tostring(column_ifexists("Protocol", "")),
+        DvcAction = tostring(column_ifexists("ActionType", "")),
+        SrcProcessName = tostring(column_ifexists("InitiatingProcessFileName", "")),
+        SrcProcessCommandLine = tostring(column_ifexists("InitiatingProcessCommandLine", "")),
+        SrcUsername = tostring(column_ifexists("InitiatingProcessAccountName", ""))
+    | where isnull(dstportnumber) or DstPortNumber == dstportnumber
+    | extend
+        EventResult = case(
+            DvcAction has_any ("Failed", "Blocked", "Denied"), "Failure",
+            isnotempty(DstIpAddr) or isnotempty(DstHostname), "Success",
+            "NA"
+        )
+    | where eventresult == "*" or EventResult =~ eventresult
+    | extend
+        EventType = "NetworkSession",
+        EventCount = 1,
+        EventProduct = "Microsoft Defender for Endpoint",
+        EventVendor = "Microsoft",
+        EventSchema = "NetworkSession",
+        EventSeverity = "Informational",
+        EventStartTime = EventTime,
+        EventEndTime = EventTime
+    | project
+        TimeGenerated = EventTime,
+        EventStartTime,
+        EventEndTime,
+        EventType,
+        EventResult,
+        EventCount,
+        EventProduct,
+        EventVendor,
+        EventSchema,
+        EventSeverity,
+        SrcIpAddr,
+        SrcHostname,
+        DstIpAddr,
+        DstHostname,
+        DstPortNumber,
+        IpProtocol,
+        DvcAction,
+        SrcProcessName,
+        SrcProcessCommandLine,
+        SrcUsername
+};
+Parser(starttime=ago(1d))

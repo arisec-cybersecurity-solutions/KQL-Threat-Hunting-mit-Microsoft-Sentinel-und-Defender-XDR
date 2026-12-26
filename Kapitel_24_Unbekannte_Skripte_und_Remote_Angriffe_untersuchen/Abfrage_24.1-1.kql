@@ -1,0 +1,8 @@
+// Abfrage 24.1-1: PowerShell-Prozesse auf dem betroffenen Host filtern (DeviceProcessEvents)
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Von powershell.exe gestartete Prozesse auf win11 am letzten Tag
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where DeviceName == "win11.ari-lab01.de"
+| where InitiatingProcessFileName == @"powershell.exe"

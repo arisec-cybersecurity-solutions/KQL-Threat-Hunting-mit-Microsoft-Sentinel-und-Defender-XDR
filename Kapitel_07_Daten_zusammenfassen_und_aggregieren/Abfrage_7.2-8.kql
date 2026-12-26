@@ -1,0 +1,6 @@
+// Abfrage 7.2-8: Eine beliebige Anwendung je Benutzer mit take_any() anzeigen
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+//Für jeden Benutzer wird eine beliebige App angezeigt, bei der er sich angemeldet hat.
+SigninLogs
+| summarize BeliebigeApp = take_any(AppDisplayName) by UserPrincipalName

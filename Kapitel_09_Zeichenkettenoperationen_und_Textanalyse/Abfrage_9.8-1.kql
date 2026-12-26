@@ -1,0 +1,28 @@
+// Abfrage 9.8-1: Admin-Anmeldungen außerhalb der Admin-Workstations aufspüren
+// Kapitel 9, Abschnitt 9.8: Komplexere Musterabgleiche mit regex-Operator
+
+// Admin-Anmeldungen außerhalb des erlaubten
+// Admin-Workstation-Bereichs
+SecurityEvent
+// Nur die letzten 7 Tage
+| where TimeGenerated > ago(7d)
+// Nur erfolgreiche Anmeldungen (4625 = fehlgeschlagen)
+| where EventID == 4624
+// Nur Admin-Konten mit Präfix adm-
+| where TargetUserName startswith "adm-"
+// Platzhalter und lokale Anmeldungen entfernen,
+// sonst rutschen sie durch die Negation als Treffer durch
+| where isnotempty(IpAddress)
+| where IpAddress !in ("-", "127.0.0.1", "::1")
+// Nur Adressen, die NICHT zwischen 192.168.10.100
+// und 192.168.10.149 liegen
+| where not(
+    IpAddress matches regex
+    @"^(::ffff:)?192\.168\.10\.1[0-4]\d$"
+  )
+// Je Konto, Quelladresse und Anmeldetyp:
+// Anzahl der Anmeldungen und Zielsysteme ohne Dubletten
+| summarize
+    LogonCount = count(),
+    TargetHosts = make_set(Computer)
+    by TargetUserName, IpAddress, LogonType

@@ -1,0 +1,598 @@
+// Abfrage 25.1-1: All-in-One-KQL-Abfrage (universelle KQL-Abfragen)
+// Kapitel 25, Abschnitt 25.1: Die All-in-One-Abfrage
+
+//===========================================================
+// Bonus: All-in-One-KQL-Abfrage für SOC-Triage
+// Zweck:
+// Diese Query durchsucht zentrale Sentinel-, Defender-, Entra-, Office- und
+// Azure-Tabellen nach Host, IP-Adresse und Benutzerkonto.
+//
+// Typische Nutzung:
+// - Erste Incident-Triage
+// - Host-Untersuchung
+// - IP-Recherche
+// - Account-Untersuchung
+// - Alert- und Log-Korrelation
+//
+// Hinweis:
+// Falls eine Tabelle im Workspace nicht existiert, hilft union isfuzzy=true.
+//===========================================================
+//===========================================================
+// Variablen anpassen
+//===========================================================
+// Vollständiger Hostname, wenn bekannt
+let Host = "Betroffener Host";
+// Kurzer Hostname, weil viele Tabellen nur den Shortname enthalten
+let HostShort = "Betroffener Host ohne Domain";
+// IP-Adresse, die untersucht werden soll
+let RemoteIPFilter = "RemoteIP";
+// Benutzerkonto oder Teil eines Kontos
+// Beispiel: "admin", "max.mustermann", "user@domain.de"
+// Wenn kein User gesucht wird, leer lassen: let AccountFilter = "";
+let AccountFilter = "Username";
+// Untersuchungszeitraum in UTC
+let StartTime = datetime(2026-07-22T22:00:00);
+let EndTime = datetime(2026-07-23T02:00:00);
+//===========================================================
+// Union über zentrale Core-Tabellen
+//===========================================================
+union isfuzzy=true
+//===========================================================
+// SecurityAlert
+// Zweck:
+// Enthält Security Alerts aus Sentinel und angebundenen Security-Produkten.
+//
+// Was prüfen?
+// - Gibt es Alerts zum Host?
+// - Gibt es Alerts zur IP?
+// - Gibt es Alerts zum Benutzer?
+//
+// Möglichkeiten:
+// - Nach AlertSeverity filtern
+// - Nach AlertName filtern
+// - Nach ProviderName oder ProductName erweitern
+//===========================================================
+(
+    SecurityAlert
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(CompromisedEntity) has HostShort
+        or tostring(Entities) has HostShort
+        or tostring(Entities) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Entities) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SecurityAlert",
+        DeviceName = tostring(CompromisedEntity),
+        AccountName = "",
+        IPAddress = "",
+        EventType = tostring(AlertName),
+        ActionType = tostring(AlertSeverity),
+        Details = tostring(Entities)
+),
+//===========================================================
+// SecurityIncident
+// Zweck:
+// Enthält Sentinel Incidents. Ein Incident kann mehrere Alerts zusammenfassen.
+//
+// Was prüfen?
+// - Gibt es bereits einen Incident zum Host?
+// - Gibt es einen Incident zur IP?
+// - Gibt es einen Incident zum Benutzer?
+//
+// Möglichkeiten:
+// - Nach Status filtern: New, Active, Closed
+// - Nach Severity filtern
+// - Nach Owner oder Classification erweitern
+//===========================================================
+(
+    SecurityIncident
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(Title) has HostShort
+        or tostring(Description) has HostShort
+        or tostring(Description) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Description) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SecurityIncident",
+        DeviceName = "",
+        AccountName = "",
+        IPAddress = "",
+        EventType = tostring(Title),
+        ActionType = tostring(Status),
+        Details = strcat(
+            "Severity=", tostring(Severity),
+            "; Description=", tostring(Description)
+        )
+),
+//===========================================================
+// AlertEvidence
+// Zweck:
+// Enthält Alert-Beweise wie Geräte, Benutzer, IPs, URLs, Dateien und Hashes.
+//
+// Was prüfen?
+// - Welche Entitäten hängen an einem Alert?
+// - Welche IP, URL oder Datei war beteiligt?
+// - Welcher Benutzer oder Host wurde referenziert?
+//
+// Möglichkeiten:
+// - Nach FileName filtern
+// - Nach RemoteUrl filtern
+// - Nach SHA256 erweitern
+//===========================================================
+(
+    AlertEvidence
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or tostring(RemoteIP) == RemoteIPFilter
+        or tostring(RemoteUrl) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(AccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "AlertEvidence",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(AccountName),
+        IPAddress = tostring(RemoteIP),
+        EventType = tostring(Categories),
+        ActionType = tostring(DetectionSource),
+        Details = strcat(
+            "RemoteUrl=", tostring(RemoteUrl),
+            "; FileName=", tostring(FileName),
+            "; AdditionalFields=", tostring(AdditionalFields)
+        )
+),
+//===========================================================
+// DeviceNetworkEvents
+// Zweck:
+// Enthält Netzwerkverbindungen von Defender for Endpoint Geräten.
+//
+// Was prüfen?
+// - Hat der Host mit der IP kommuniziert?
+// - Welche RemoteUrl wurde verwendet?
+// - Welcher Prozess hat die Verbindung aufgebaut?
+// - Welcher Port und welches Protokoll wurden verwendet?
+//
+// Möglichkeiten:
+// - Nach RemotePort filtern
+// - Nach Protocol filtern
+// - Nach InitiatingProcessFileName suchen
+//===========================================================
+(
+    DeviceNetworkEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or tostring(RemoteIP) == RemoteIPFilter
+        or tostring(RemoteUrl) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(InitiatingProcessAccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceNetworkEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(InitiatingProcessAccountName),
+        IPAddress = tostring(RemoteIP),
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = strcat(
+            "RemoteUrl=", tostring(RemoteUrl),
+            "; RemotePort=", tostring(RemotePort),
+            "; Protocol=", tostring(Protocol),
+            "; Process=", tostring(InitiatingProcessFileName),
+            "; CommandLine=", tostring(InitiatingProcessCommandLine)
+        )
+),
+//===========================================================
+// DeviceProcessEvents
+// Zweck:
+// Enthält Prozessstarts und Prozessaktivitäten auf Endpunkten.
+//
+// Was prüfen?
+// - Welche Prozesse liefen auf dem Host?
+// - Gibt es IPs oder verdächtige Befehle in der Command Line?
+// - Welcher Benutzer oder Prozess hat etwas gestartet?
+//
+// Möglichkeiten:
+// - Nach powershell.exe, cmd.exe, rundll32.exe, mshta.exe suchen
+// - Nach ProcessCommandLine filtern
+// - Nach SHA256 erweitern
+//===========================================================
+(
+    DeviceProcessEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or tostring(ProcessCommandLine) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(InitiatingProcessAccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceProcessEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(InitiatingProcessAccountName),
+        IPAddress = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = strcat(
+            "FileName=", tostring(FileName),
+            "; FolderPath=", tostring(FolderPath),
+            "; CommandLine=", tostring(ProcessCommandLine),
+            "; SHA256=", tostring(SHA256)
+        )
+),
+//===========================================================
+// DeviceFileEvents
+// Zweck:
+// Enthält Dateiaktivitäten wie Erstellen, Ändern, Löschen oder Quarantäne.
+//
+// Was prüfen?
+// - Wurde eine verdächtige Datei erstellt?
+// - Wo lag die Datei?
+// - Welcher Prozess hat die Datei geschrieben?
+// - Gibt es einen Hash?
+//
+// Möglichkeiten:
+// - Nach FileName filtern
+// - Nach FolderPath filtern
+// - Nach SHA256 filtern
+//===========================================================
+(
+    DeviceFileEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or (isempty(AccountFilter) == false and tostring(InitiatingProcessAccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceFileEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(InitiatingProcessAccountName),
+        IPAddress = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = strcat(
+            "FileName=", tostring(FileName),
+            "; FolderPath=", tostring(FolderPath),
+            "; SHA256=", tostring(SHA256),
+            "; Process=", tostring(InitiatingProcessFileName)
+        )
+),
+//===========================================================
+// DeviceLogonEvents
+// Zweck:
+// Enthält Logon-Events auf Defender for Endpoint Geräten.
+//
+// Was prüfen?
+// - Wer hat sich am Host angemeldet?
+// - Gab es Remote Logons?
+// - Kam der Logon von einer bestimmten IP?
+// - War der Logon erfolgreich oder fehlgeschlagen?
+//
+// Möglichkeiten:
+// - Nach ActionType filtern
+// - Nach LogonType filtern
+// - Nach RemoteDeviceName erweitern
+//===========================================================
+(
+    DeviceLogonEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or tostring(RemoteIP) == RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(AccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceLogonEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(AccountName),
+        IPAddress = tostring(RemoteIP),
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = strcat(
+            "AccountDomain=", tostring(AccountDomain),
+            "; LogonType=", tostring(LogonType),
+            "; Protocol=", tostring(Protocol),
+            "; FailureReason=", tostring(FailureReason),
+            "; RemoteDeviceName=", tostring(RemoteDeviceName)
+        )
+),
+//===========================================================
+// DeviceEvents
+// Zweck:
+// Enthält allgemeine Defender for Endpoint Ereignisse.
+//
+// Was prüfen?
+// - Gibt es weitere Endpoint-Signale zum Host?
+// - Gibt es Hinweise in AdditionalFields?
+// - Gibt es Defender-spezifische Aktionen?
+//
+// Möglichkeiten:
+// - Nach ActionType filtern
+// - AdditionalFields nach IP, User, Host oder Tool durchsuchen
+//===========================================================
+(
+    DeviceEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(DeviceName) has HostShort
+        or tostring(AdditionalFields) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(InitiatingProcessAccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(InitiatingProcessAccountName),
+        IPAddress = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = tostring(AdditionalFields)
+),
+//===========================================================
+// SecurityEvent
+// Zweck:
+// Enthält klassische Windows Security Events.
+//
+// Typische Event IDs:
+// - 4624: Successful Logon
+// - 4625: Failed Logon
+// - 4672: Special Privileges Assigned
+// - 4688: Process Creation
+// - 4720: User Account Created
+// - 4728: Member added to group
+//
+// Was prüfen?
+// - Windows Logons
+// - Kontoaktivitäten
+// - Prozessstarts, wenn 4688 gesammelt wird
+// - Rechte- oder Gruppenänderungen
+//
+// Möglichkeiten:
+// - Nach EventID filtern
+// - Nach AccountName filtern
+// - Nach IpAddress filtern
+//===========================================================
+(
+    SecurityEvent
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(Computer) has HostShort
+        or tostring(IpAddress) == RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Account) has AccountFilter)
+        or (isempty(AccountFilter) == false and tostring(AccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SecurityEvent",
+        DeviceName = tostring(Computer),
+        AccountName = tostring(AccountName),
+        IPAddress = tostring(IpAddress),
+        EventType = tostring(EventID),
+        ActionType = tostring(Activity),
+        Details = tostring(column_ifexists("RenderedDescription", ""))
+),
+//===========================================================
+// SigninLogs
+// Zweck:
+// Enthält interaktive Microsoft Entra ID Sign-ins.
+//
+// Was prüfen?
+// - Benutzer-Login in Microsoft 365 oder Azure
+// - IP-Adresse des Logins
+// - App, Conditional Access und Login-Status
+// - Verdächtige Cloud-Anmeldungen
+//
+// Möglichkeiten:
+// - Nach ResultType filtern
+// - Nach AppDisplayName filtern
+// - Nach ConditionalAccessStatus filtern
+// - Nach RiskLevelAggregated erweitern
+//===========================================================
+(
+    SigninLogs
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(IPAddress) == RemoteIPFilter
+        or tostring(DeviceDetail) has HostShort
+        or (isempty(AccountFilter) == false and tostring(UserPrincipalName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SigninLogs",
+        DeviceName = tostring(DeviceDetail),
+        AccountName = tostring(UserPrincipalName),
+        IPAddress = tostring(IPAddress),
+        EventType = tostring(ResultType),
+        ActionType = tostring(ResultDescription),
+        Details = strcat(
+            "AppDisplayName=", tostring(AppDisplayName),
+            "; Location=", tostring(Location),
+            "; ConditionalAccessStatus=", tostring(ConditionalAccessStatus),
+            "; Status=", tostring(Status)
+        )
+),
+//===========================================================
+// AADNonInteractiveUserSignInLogs
+// Zweck:
+// Enthält nicht-interaktive Entra ID Sign-ins.
+//
+// Beispiele:
+// - Token-basierte Anmeldungen
+// - Hintergrundanmeldungen
+// - App- oder Service-Zugriffe im Benutzerkontext
+//
+// Was prüfen?
+// - Wurde ein Token weiterverwendet?
+// - Gibt es nicht-interaktive Logins von derselben IP?
+// - Gibt es verdächtige App-Zugriffe?
+//
+// Möglichkeiten:
+// - Zusammen mit SigninLogs prüfen
+// - Nach AppDisplayName filtern
+// - Nach IPAddress filtern
+//===========================================================
+(
+    AADNonInteractiveUserSignInLogs
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(IPAddress) == RemoteIPFilter
+        or tostring(DeviceDetail) has HostShort
+        or (isempty(AccountFilter) == false and tostring(UserPrincipalName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "AADNonInteractiveUserSignInLogs",
+        DeviceName = tostring(DeviceDetail),
+        AccountName = tostring(UserPrincipalName),
+        IPAddress = tostring(IPAddress),
+        EventType = tostring(ResultType),
+        ActionType = tostring(ResultDescription),
+        Details = strcat(
+            "AppDisplayName=", tostring(AppDisplayName),
+            "; ConditionalAccessStatus=", tostring(ConditionalAccessStatus),
+            "; Status=", tostring(Status)
+        )
+),
+//===========================================================
+// AuditLogs
+// Zweck:
+// Enthält Microsoft Entra ID Audit Logs.
+//
+// Was prüfen?
+// - Benutzeränderungen
+// - Gruppenänderungen
+// - Rollenänderungen
+// - App-Registrierungen
+// - Service Principal Änderungen
+//
+// Möglichkeiten:
+// - Nach OperationName filtern
+// - Nach TargetResources suchen
+// - Nach InitiatedBy suchen
+//===========================================================
+(
+    AuditLogs
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(InitiatedBy) has HostShort
+        or tostring(TargetResources) has HostShort
+        or tostring(InitiatedBy) has RemoteIPFilter
+        or tostring(TargetResources) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(InitiatedBy) has AccountFilter)
+        or (isempty(AccountFilter) == false and tostring(TargetResources) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "AuditLogs",
+        DeviceName = "",
+        AccountName = tostring(InitiatedBy),
+        IPAddress = "",
+        EventType = tostring(OperationName),
+        ActionType = tostring(Result),
+        Details = strcat(
+            "Category=", tostring(Category),
+            "; ActivityDisplayName=", tostring(ActivityDisplayName),
+            "; TargetResources=", tostring(TargetResources)
+        )
+),
+//===========================================================
+// OfficeActivity
+// Zweck:
+// Enthält Microsoft 365 Aktivitäten, z. B. Exchange, SharePoint, OneDrive,
+// Teams oder andere Office Workloads.
+//
+// Was prüfen?
+// - Benutzeraktivitäten in M365
+// - Zugriff auf Dateien oder Objekte
+// - Exchange- oder SharePoint-Aktivitäten
+// - Aktionen von einer bestimmten IP
+//
+// Möglichkeiten:
+// - Nach OfficeWorkload filtern
+// - Nach Operation filtern
+// - Nach UserId filtern
+// - Nach ClientIP filtern
+//===========================================================
+(
+    OfficeActivity
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(ClientIP) == RemoteIPFilter
+        or tostring(OfficeObjectId) has HostShort
+        or (isempty(AccountFilter) == false and tostring(UserId) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "OfficeActivity",
+        DeviceName = "",
+        AccountName = tostring(UserId),
+        IPAddress = tostring(ClientIP),
+        EventType = tostring(Operation),
+        ActionType = tostring(ResultStatus),
+        Details = strcat(
+            "OfficeWorkload=", tostring(OfficeWorkload),
+            "; OfficeObjectId=", tostring(OfficeObjectId),
+            "; UserAgent=", tostring(UserAgent)
+        )
+),
+//===========================================================
+// AzureActivity
+// Zweck:
+// Enthält Azure Resource Manager Aktivitäten.
+//
+// Was prüfen?
+// - Wer hat Azure-Ressourcen geändert?
+// - Von welcher IP kam die Aktion?
+// - Welche Resource Group oder Ressource war betroffen?
+// - War die Aktion erfolgreich oder fehlgeschlagen?
+//
+// Möglichkeiten:
+// - Nach write/delete/action filtern
+// - Nach ResourceGroup filtern
+// - Nach Caller filtern
+// - Nach ResourceProvider filtern
+//===========================================================
+(
+    AzureActivity
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(CallerIpAddress) == RemoteIPFilter
+        or tostring(ResourceGroup) has HostShort
+        or tostring(Resource) has HostShort
+        or (isempty(AccountFilter) == false and tostring(Caller) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "AzureActivity",
+        DeviceName = tostring(Resource),
+        AccountName = tostring(Caller),
+        IPAddress = tostring(CallerIpAddress),
+        EventType = tostring(OperationNameValue),
+        ActionType = tostring(ActivityStatusValue),
+        Details = strcat(
+            "ResourceGroup=", tostring(ResourceGroup),
+            "; ResourceProvider=", tostring(ResourceProviderValue),
+            "; Category=", tostring(Category)
+        )
+),
+//===========================================================
+// SentinelAudit
+// Zweck:
+// Enthält Audit-Ereignisse für Microsoft Sentinel Ressourcen.
+//
+// Was prüfen?
+// - Wurde eine Analytics Rule geändert?
+// - Wurde eine Analytics Rule gelöscht?
+// - Gab es Änderungen an Sentinel-Ressourcen?
+// - Gab es administrative Aktionen im SIEM?
+//
+// Möglichkeiten:
+// - Nach OperationName filtern
+// - Nach Status filtern
+// - Nach SentinelResourceName filtern
+//===========================================================
+(
+    SentinelAudit
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(Description) has HostShort
+        or tostring(Description) has RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Description) has AccountFilter)
+        or (isempty(AccountFilter) == false and tostring(ExtendedProperties) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SentinelAudit",
+        DeviceName = tostring(SentinelResourceName),
+        AccountName = "",
+        IPAddress = "",
+        EventType = tostring(OperationName),
+        ActionType = tostring(Status),
+        Details = strcat(
+            "ResourceType=", tostring(SentinelResourceType),
+            "; ResourceKind=", tostring(SentinelResourceKind),
+            "; Description=", tostring(Description),
+            "; ExtendedProperties=", tostring(ExtendedProperties)
+        )
+)
+//===========================================================
+// Ergebnis chronologisch sortieren
+//===========================================================
+| sort by TimeGenerated asc

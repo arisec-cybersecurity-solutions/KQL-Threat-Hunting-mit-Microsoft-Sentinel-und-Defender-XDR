@@ -1,0 +1,9 @@
+// Abfrage 10.7-2: Die Tiefe eines Dateipfads bestimmen
+// Kapitel 10, Abschnitt 10.7: Arbeiten mit Arrays
+
+// Prüfen der Länge eines Arrays
+SecurityEvent
+| where EventID == 4663
+| extend PathComponents = split(ObjectName, "\\")
+| extend PathDepth = array_length(PathComponents)
+| project TimeGenerated, Account, ObjectName, PathDepth

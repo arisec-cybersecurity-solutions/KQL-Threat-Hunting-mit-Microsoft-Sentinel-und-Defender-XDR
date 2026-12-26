@@ -1,0 +1,13 @@
+// Abfrage 10.4-1: dynamic-Werte mit tostring(), toint() und tobool() in feste Datentypen wandeln
+// Kapitel 10, Abschnitt 10.4: Typkonvertierung von dynamic-Werten
+
+// dynamic-Werte in feste Datentypen umwandeln
+let account = dynamic({
+    "user": "adm-schmidt",
+    "failedLogons": 12,
+    "mfaEnabled": false
+});
+print
+    User = tostring(account.user),              // Text
+    FailedLogons = toint(account.failedLogons), // Ganzzahl
+    MfaEnabled = tobool(account.mfaEnabled)     // Wahrheitswert

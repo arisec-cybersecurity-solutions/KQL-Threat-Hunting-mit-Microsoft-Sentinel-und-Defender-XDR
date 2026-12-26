@@ -1,0 +1,6 @@
+// Abfrage 6.2-8: Anmeldungen je Stunde mit bin() zählen
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen je Stunde zählen
+SigninLogs
+| summarize Count = count() by bin(TimeGenerated, 1h)

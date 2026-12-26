@@ -1,0 +1,6 @@
+// Abfrage 24.1-10: Volltextsuche nach dem Pfad E:\ über alle Tabellen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Alle Tabellen mit Treffern für den Pfad E:\ ermitteln
+search "E:\\"
+| distinct $table

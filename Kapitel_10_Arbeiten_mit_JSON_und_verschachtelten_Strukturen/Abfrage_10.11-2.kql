@@ -1,0 +1,12 @@
+// Abfrage 10.11-2: Audit-Log-Einträge mit bag_pack() und bag_merge() anreichern
+// Kapitel 10, Abschnitt 10.11: Eigenschaften ergänzen mit bag_merge()
+
+// Audit-Einträge mit Abteilung und Kritikalität anreichern
+let enrich = bag_pack("department", "SOC", "criticality", "High");
+AuditLogs
+| where OperationName has "Add"
+| where tostring(TargetResources[0].userPrincipalName) contains "olo"
+| extend InitiatedBy_displayName = tostring(InitiatedBy.app.displayName)
+| extend UserInfo = bag_pack("InitiatedBy", InitiatedBy_displayName)
+| extend EnrichedInfo = bag_merge(UserInfo, enrich)
+| project EnrichedInfo

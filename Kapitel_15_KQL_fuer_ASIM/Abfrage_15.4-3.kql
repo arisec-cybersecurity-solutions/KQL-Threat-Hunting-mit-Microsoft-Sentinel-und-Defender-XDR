@@ -1,0 +1,15 @@
+// Abfrage 15.4-3: Portable Erkennungsregel für Password-Spraying
+// Kapitel 15, Abschnitt 15.4: Vorteile der Verwendung von ASIM mit KQL
+
+// Portable Erkennungsregel für Password-Spraying-Angriffe
+_Im_Authentication
+| where TimeGenerated > ago(1d)
+| where EventResult != "Success"
+| summarize
+    FailedLogons = count(),
+    TargetAccounts = make_set(User, 20)
+    by SrcIpAddr
+| where FailedLogons > 5
+| where array_length(TargetAccounts) > 5
+| project SrcIpAddr, FailedLogons, TargetAccounts
+| sort by FailedLogons desc

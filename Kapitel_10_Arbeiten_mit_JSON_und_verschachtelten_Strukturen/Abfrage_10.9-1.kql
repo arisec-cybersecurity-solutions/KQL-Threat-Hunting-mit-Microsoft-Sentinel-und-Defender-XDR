@@ -1,0 +1,16 @@
+// Abfrage 10.9-1: Anmeldedetails mit pack() zu einem JSON-Objekt bündeln
+// Kapitel 10, Abschnitt 10.9: Erstellen und Manipulieren von JSON-Strukturen
+
+// Erstellen eines einfachen JSON-Objekts
+SecurityEvent
+| where EventID == 4624 // Erfolgreiche Anmeldung
+| take 10
+| extend
+LoginInfo = pack(
+"User", Account,
+"Host", Computer,
+"Logon-Type", LogonType,
+"Ip", IpAddress,
+"Timestamp", TimeGenerated
+)
+| project LoginInfo

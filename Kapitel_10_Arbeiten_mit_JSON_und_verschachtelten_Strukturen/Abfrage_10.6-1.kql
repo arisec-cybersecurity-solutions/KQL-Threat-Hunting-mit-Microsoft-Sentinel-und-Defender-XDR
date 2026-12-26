@@ -1,0 +1,12 @@
+// Abfrage 10.6-1: Optionale Geokoordinaten mit isnotempty() absichern
+// Kapitel 10, Abschnitt 10.6: Umgang mit optionalen Eigenschaften
+
+// Verwendung von isnotempty() zur Prüfung, ob zu den LocationDetails Geokoordinaten hinterlegt sind
+SigninLogs
+| extend GeoCoordinates = LocationDetails.geoCoordinates
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    HasCoordinates = isnotempty(GeoCoordinates),
+    Latitude = iff(isnotempty(GeoCoordinates), todouble(GeoCoordinates.latitude), real(null)),
+    Longitude = iff(isnotempty(GeoCoordinates), todouble(GeoCoordinates.longitude), real(null))

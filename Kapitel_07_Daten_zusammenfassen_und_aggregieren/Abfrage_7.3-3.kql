@@ -1,0 +1,13 @@
+// Abfrage 7.3-3: Varianz der täglichen Anmeldungen (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.3: Statistische Funktionen
+
+// Benutzer mit stark schwankenden Anmeldungen pro Tag (30 Tage)
+SigninLogs
+| where TimeGenerated > ago(30d)
+| summarize LoginCount = count() by UserPrincipalName, bin(TimeGenerated, 1d)
+| summarize
+    AvgDailyLogins = avg(LoginCount),
+    VarDailyLogins = variance(LoginCount)
+by UserPrincipalName
+| where VarDailyLogins > 25
+| sort by VarDailyLogins desc

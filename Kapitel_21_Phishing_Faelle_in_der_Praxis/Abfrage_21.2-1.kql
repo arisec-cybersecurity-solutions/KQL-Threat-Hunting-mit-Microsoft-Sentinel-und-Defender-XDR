@@ -1,0 +1,19 @@
+// Abfrage 21.2-1: Phishing-Simulation 1 – Baseline Credential Harvest: Ausgabe bestimmter Columns
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Phishing-Mail (2 Tage) mit Absender- und Zustellspalten
+EmailEvents
+| where SenderFromAddress == "arisec2025@gmail.com"
+| where TimeGenerated > ago(2d)
+| where Subject == "Failed messages to you"
+| project
+    TimeGenerated,
+    SenderMailFromAddress,
+    SenderFromAddress,
+    SenderMailFromDomain,
+    SenderFromDomain,
+    EmailDirection,
+    DeliveryAction,
+    DeliveryLocation,
+    AttachmentCount,
+    UrlCount

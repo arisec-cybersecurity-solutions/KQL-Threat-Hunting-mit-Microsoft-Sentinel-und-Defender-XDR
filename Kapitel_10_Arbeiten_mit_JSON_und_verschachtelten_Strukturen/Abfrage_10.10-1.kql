@@ -1,0 +1,8 @@
+// Abfrage 10.10-1: Mehrere Arrays mit set_union() zu einer Menge vereinigen
+// Kapitel 10, Abschnitt 10.10: Mengen vergleichen mit set_union(), set_intersect() und set_difference()
+
+// Zwei Arrays zu einer Menge ohne Dubletten vereinigen
+let arr1 = dynamic(["Ari", "Sec", "UG"]);
+let arr2 = dynamic(["Sec", "UG", "KQL"]);
+let CombinedArray = set_union(arr1, arr2);
+print CombinedArray

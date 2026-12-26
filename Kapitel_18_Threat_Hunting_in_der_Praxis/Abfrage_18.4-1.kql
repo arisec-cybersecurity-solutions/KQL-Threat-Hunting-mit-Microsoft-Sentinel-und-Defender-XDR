@@ -1,0 +1,16 @@
+// Abfrage 18.4-1: LoLBins in Prozessstart-Events aufspüren (Event-ID 4688)
+// Kapitel 18, Abschnitt 18.4: KQL-Abfragen nach Hunting-Methode
+
+// KQL-Abfrage zur Überprüfung der Hypothese (LoLBins-Erkennung)
+let timeRange = 30d;
+let suspiciousLoLBins = dynamic(["certutil.exe", "bitsadmin.exe", "regsvr32.exe", "rundll32.exe", "mshta.exe"]);
+SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| where EventID == 4688 // Prozesserstellung
+| extend ProcessName = tolower(extract(@".*\\([^\\]+)$", 1, NewProcessName))
+| where ProcessName in~ (suspiciousLoLBins)
+// Suche nach verdächtigen Befehlszeilenparametern
+| where CommandLine has_any ("-urlcache", "-split", "-f", "/transfer", "/download", "://")
+    or (ProcessName == "rundll32.exe" and CommandLine contains "javascript:")
+    or (ProcessName == "regsvr32.exe" and CommandLine has_any ("scrobj.dll", "/i:http", "/i:ftp"))
+| project TimeGenerated, Computer, Account, ProcessName, CommandLine, ParentProcessName

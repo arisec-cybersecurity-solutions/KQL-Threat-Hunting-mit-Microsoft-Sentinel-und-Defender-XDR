@@ -1,0 +1,10 @@
+// Abfrage 5.7-1: Authentifizierungs- und Gerätedetails mit extend als eigene Spalten
+// Kapitel 5, Abschnitt 5.7: Datentransformation mit extend
+
+// Authentifizierungs- und Gerätedetails als eigene Spalten
+SigninLogs
+| where TimeGenerated > ago(7d)
+| extend authenticationStepResultDetail_ = tostring(parse_json(AuthenticationDetails)[0].authenticationStepResultDetail)
+| extend authenticationStepRequirement_ = tostring(parse_json(AuthenticationDetails)[0].authenticationStepRequirement)
+| extend operatingSystem_ = tostring(DeviceDetail.operatingSystem)
+| extend Anmelde_Datum = TimeGenerated

@@ -1,0 +1,6 @@
+// Abfrage 7.2-10: Erste Anmeldung je Benutzer mit arg_min() ermitteln
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Für jeden Benutzer wird der Datensatz mit dem frühesten TimeGenerated zurückgegeben, inklusive AppDisplayName.
+SigninLogs
+| summarize arg_min(TimeGenerated, Identity, AppDisplayName) by Identity

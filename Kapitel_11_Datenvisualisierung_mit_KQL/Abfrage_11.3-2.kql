@@ -1,0 +1,27 @@
+// Abfrage 11.3-2: Erfolgreiche und fehlgeschlagene Anmeldungen kombiniert darstellen
+// Kapitel 11, Abschnitt 11.3: Fortgeschrittene Visualisierungstechniken
+
+// Anmeldungen: Erfolge, Fehlschläge und Verhältnis (14 Tage)
+let timeRange = 14d;
+let timeBin = 1h;
+let successfulLogins = SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| where EventID == 4624
+| summarize SuccessfulCount = count() by bin(TimeGenerated, timeBin);
+let failedLogins = SecurityEvent
+| where TimeGenerated > ago(timeRange)
+|where EventID == 4625
+|summarize FailedCount = count() by bin(TimeGenerated, timeBin);
+let loginRatio = successfulLogins
+|join kind=fullouter failedLogins on TimeGenerated
+|project
+TimeGenerated = coalesce(TimeGenerated, TimeGenerated1),
+SuccessfulCount = iff(isnotempty(SuccessfulCount), SuccessfulCount, 0),
+FailedCount = iff(isnotempty(FailedCount), FailedCount, 0)
+| extend FailureRatio = iff(SuccessfulCount > 0, 1.0 * FailedCount / SuccessfulCount, real(0));
+union
+(successfulLogins | project TimeGenerated, Count = SuccessfulCount, Series = "SuccessfulLogins"),
+(failedLogins | project TimeGenerated, Count = FailedCount, Series = "FailedLogins")
+|render timechart with (title = "Sign-ins over time");
+loginRatio
+| render timechart with (title = "Ratio of failed to successful sign-ins")

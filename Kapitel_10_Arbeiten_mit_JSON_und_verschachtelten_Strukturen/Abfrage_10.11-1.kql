@@ -1,0 +1,7 @@
+// Abfrage 10.11-1: Ein JSON-Objekt mit bag_merge() um eine Eigenschaft erweitern
+// Kapitel 10, Abschnitt 10.11: Eigenschaften ergänzen mit bag_merge()
+
+// Ein JSON-Objekt um eine Eigenschaft erweitern
+let user = dynamic({"name": "Max", "age": 40});
+let updated = bag_merge(user, dynamic({"department": "SOC"}));
+print updated

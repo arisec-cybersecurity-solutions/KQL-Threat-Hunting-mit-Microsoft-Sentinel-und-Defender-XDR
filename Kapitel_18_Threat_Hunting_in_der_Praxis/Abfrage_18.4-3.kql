@@ -1,0 +1,19 @@
+// Abfrage 18.4-3: Zugriffe auf lsass.exe mit kritischen Rechten (Credential Dumping, T1003)
+// Kapitel 18, Abschnitt 18.4: KQL-Abfragen nach Hunting-Methode
+
+// Zugriffe auf lsass.exe mit kritischen Rechten aufspüren (T1003)
+let timeRange = 30d;
+SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| where EventID == 4656 // Zugriff auf ein Objekt angefordert
+| where ObjectName endswith "lsass.exe"
+| where AccessMask in~ ("0x10", "0x1010", "0x1410", "0x1F0FFF")
+| where ProcessName !endswith "MsMpEng.exe"
+    and ProcessName !endswith "svchost.exe"
+| project
+    TimeGenerated,
+    Computer,
+    SubjectAccount,
+    ProcessName,
+    AccessMask,
+    ObjectName

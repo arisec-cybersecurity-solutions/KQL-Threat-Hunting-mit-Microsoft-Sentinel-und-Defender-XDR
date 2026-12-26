@@ -1,0 +1,70 @@
+// Kapitel 25: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// Zusätzlicher Union-Zweig: Datei-Ereignisse zu einer Datei
+(
+    DeviceFileEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where FileName == File
+    | where tostring(DeviceName) has HostShort
+        or (isempty(AccountFilter) == false and tostring(InitiatingProcessAccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "DeviceFileEvents",
+        DeviceName = tostring(DeviceName),
+        AccountName = tostring(InitiatingProcessAccountName),
+        IPAddress = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        Details = strcat(
+            "FileName=", tostring(FileName),
+            "; FolderPath=", tostring(FolderPath),
+            "; SHA256=", tostring(SHA256),
+            "; Process=", tostring(InitiatingProcessFileName)
+        )
+),
+
+// Verdächtige Begriffe in der Command Line
+// Gut für PowerShell, Download-Cradles, Encoded Commands oder Living-off-the-Land.
+let SuspiciousCommandTerms = dynamic([
+    "encodedcommand",
+    "downloadstring",
+    "invoke-webrequest",
+    "iex",
+    "frombase64string",
+    "bypass",
+    "hidden",
+    "nop",
+    "webclient",
+    "http",
+    "https"
+]);
+
+// Union-Zweig für SecurityEvent mit zusätzlichen Spalten
+(
+    SecurityEvent
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(Computer) has HostShort
+        or tostring(IpAddress) == RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Account) has AccountFilter)
+        or (isempty(AccountFilter) == false and tostring(AccountName) has AccountFilter)
+    | project
+        TimeGenerated,
+        TableName = "SecurityEvent",
+        DeviceName = tostring(Computer),
+        AccountName = tostring(AccountName),
+        IPAddress = tostring(IpAddress),
+        EventType = tostring(EventID),
+        ActionType = tostring(Activity),
+        Details = tostring(column_ifexists("RenderedDescription", ""))
+),
+
+// Union-Zweig für SecurityEvent mit allen Spalten (ohne project)
+(
+    SecurityEvent
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(Computer) has HostShort
+        or tostring(IpAddress) == RemoteIPFilter
+        or (isempty(AccountFilter) == false and tostring(Account) has AccountFilter)
+        or (isempty(AccountFilter) == false and tostring(AccountName) has AccountFilter)
+),

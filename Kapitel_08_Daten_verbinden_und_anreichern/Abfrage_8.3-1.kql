@@ -1,0 +1,92 @@
+// Abfrage 8.3-1: Alle neun Join-Arten an einem festen Datensatz vergleichen
+// Kapitel 8, Abschnitt 8.3: Verbindungstypen (JoinType)
+
+// Alle neun Join-Arten an einem festen Datensatz vergleichen
+let Users = datatable(UserPrincipalName:string, Department:string)
+[
+    "max@contoso.com",  "IT",
+    "anna@contoso.com", "HR",
+    "tom@contoso.com",  "Sales"
+];
+let MFAUsers = datatable(UserPrincipalName:string, MFAStatus:string)
+[
+    "max@contoso.com",  "Enabled",
+    "tom@contoso.com",  "Enabled",
+    "lisa@contoso.com", "Enabled"
+];
+union
+(
+    Users
+    | join kind=inner MFAUsers on UserPrincipalName
+    | extend
+        JoinType = "inner",
+        Description = "Alle übereinstimmenden Zeilen"
+),
+(
+    Users
+    | join kind=leftouter MFAUsers on UserPrincipalName
+    | extend
+        JoinType = "leftouter",
+        Description = "Alle linken Zeilen und passende rechte Daten"
+),
+(
+    Users
+    | join kind=rightouter MFAUsers on UserPrincipalName
+    | extend
+        JoinType = "rightouter",
+        Description = "Alle rechten Zeilen und passende linke Daten"
+),
+(
+    Users
+    | join kind=fullouter MFAUsers on UserPrincipalName
+    | extend
+        JoinType = "fullouter",
+        Description = "Alle Zeilen beider Tabellen"
+),
+(
+    Users
+    | join kind=innerunique MFAUsers on UserPrincipalName
+    | extend
+        JoinType = "innerunique",
+        Description = "Linke Schlüssel deduplizieren, dann wie inner verknüpfen"
+),
+(
+    Users
+    | join kind=leftanti MFAUsers on UserPrincipalName
+    | extend
+        MFAStatus = "",
+        JoinType = "leftanti",
+        Description = "Nur linke Zeilen ohne rechten Treffer"
+),
+(
+    Users
+    | join kind=rightanti MFAUsers on UserPrincipalName
+    | extend
+        Department = "",
+        JoinType = "rightanti",
+        Description = "Nur rechte Zeilen ohne linken Treffer"
+),
+(
+    Users
+    | join kind=leftsemi MFAUsers on UserPrincipalName
+    | extend
+        MFAStatus = "",
+        JoinType = "leftsemi",
+        Description = "Linke Zeilen mit rechtem Treffer"
+),
+(
+    Users
+    | join kind=rightsemi MFAUsers on UserPrincipalName
+    | extend
+        Department = "",
+        JoinType = "rightsemi",
+        Description = "Rechte Zeilen mit linkem Treffer"
+)
+| extend UPN = coalesce(UserPrincipalName, UserPrincipalName1)
+| project
+    JoinType,
+    Description,
+    UserPrincipalName = UPN,
+    Department,
+    MFAStatus
+| order by JoinType asc, UserPrincipalName asc

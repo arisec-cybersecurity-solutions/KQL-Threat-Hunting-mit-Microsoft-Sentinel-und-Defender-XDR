@@ -1,0 +1,27 @@
+// Abfrage 8.9-2: Anreicherung von Warnungen mit Kontextinformationen
+// Kapitel 8, Abschnitt 8.9: Praxisbeispiele zu Kapitel 8
+
+// Anreicherung von Sicherheitswarnungen mit Kontext
+SecurityAlert
+| where TimeGenerated > ago(7d)
+| extend HostEntity = tostring(parse_json(Entities)[0].HostName)  // Host aus Entities extrahieren
+| lookup (
+    IdentityInfo
+    | where TimeGenerated > ago(14d)
+    | summarize arg_max(TimeGenerated, *) by AccountUpn
+) on $left.CompromisedEntity == $right.AccountUpn
+| lookup (
+    Heartbeat
+    | where TimeGenerated > ago(7d)
+    | summarize arg_max(TimeGenerated, *) by Computer
+) on $left.HostEntity == $right.Computer
+| project
+    TimeGenerated,
+    AlertName,
+    AlertSeverity,
+    CompromisedEntity,
+    Department,
+    JobTitle,
+    HostEntity,
+    OSType,
+    OSName

@@ -1,0 +1,28 @@
+// Abfrage 10.13-1: Analyse von Anmeldemustern über verschiedene Standorte
+// Kapitel 10, Abschnitt 10.13: Praktische Beispiele zu Kapitel 10
+
+// Analyse von Anmeldemustern über verschiedene Standorte (letzte 30 Tage, nur erfolgreiche Logins)
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where ResultType == 0
+| where isnotempty(UserPrincipalName)
+| extend
+    City    = tostring(LocationDetails.city),
+    Country = tostring(LocationDetails.countryOrRegion),
+    State   = tostring(LocationDetails.state),
+    IP      = tostring(IPAddress)
+| summarize
+    LoginCount   = count(),
+    // Distinkt-Zählungen ohne leere Strings
+    CityCount    = dcountif(City, City != ""),
+    StateCount   = dcountif(State, State != ""),
+    CountryCount = dcountif(Country, Country != ""),
+    IPCount      = dcountif(IP, IP != ""),
+    // Sets für Einsicht, leere Strings ausgeschlossen und begrenzt
+    Cities       = make_set_if(City, City != "", 100),
+    States       = make_set_if(State, State != "", 100),
+    Countries    = make_set_if(Country, Country != "", 100),
+    IPAddresses  = make_set_if(IP, IP != "", 100)
+by UserPrincipalName
+| where CountryCount > 1  // Anmeldungen aus mehreren Ländern
+| sort by CountryCount desc, CityCount desc

@@ -1,0 +1,6 @@
+// Abfrage 8.7-1: Quelltabelle mit withsource kennzeichnen
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Anmelde- und Audit-Ereignisse mit Quelltabelle kennzeichnen
+union withsource = TableName SigninLogs, AuditLogs
+| where TimeGenerated > ago(1d)

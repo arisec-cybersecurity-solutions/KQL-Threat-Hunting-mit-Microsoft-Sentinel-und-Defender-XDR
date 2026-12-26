@@ -1,0 +1,11 @@
+// Übung 13.1: Mach aus der Abfrage aus Übung 6.1 eine Funktion mit dem Parameter Zeitraum
+// (Standard: 24 Stunden). Teste sie mit let und speichere sie dann wie in Abbildung 13.3-1.
+
+let FehlgeschlageneAnmeldungen = (Zeitraum: timespan = 24h) {
+    SigninLogs
+    | where TimeGenerated > ago(Zeitraum)
+    | where ResultType != "0"
+    | summarize Fehlversuche = count() by Stunde = hourofday(TimeGenerated)
+    | sort by Fehlversuche desc
+};
+FehlgeschlageneAnmeldungen(3d)

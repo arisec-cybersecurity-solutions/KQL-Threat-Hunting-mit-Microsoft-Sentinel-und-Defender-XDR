@@ -1,0 +1,10 @@
+// Abfrage 12.8-1: evaluate bag_unpack(): LocationDetails in einzelne Spalten entpacken
+// Kapitel 12, Abschnitt 12.8: Plug-in-Funktionen
+
+// Entpacken von JSON-Eigenschaften in separate Spalten
+SigninLogs
+| where TimeGenerated > ago(10d)
+| extend LocationDetails = todynamic(LocationDetails)
+| evaluate bag_unpack(LocationDetails)
+| evaluate bag_unpack(geoCoordinates)
+| project city, countryOrRegion, state, latitude, longitude

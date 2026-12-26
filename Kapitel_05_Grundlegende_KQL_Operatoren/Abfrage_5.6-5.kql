@@ -1,0 +1,7 @@
+// Abfrage 5.6-5: | project-keep – Die wichtigsten Spalten der Anmeldungen mit project-keep behalten
+// Kapitel 5, Abschnitt 5.6: Spaltenauswahl mit project
+
+// Nur die wichtigsten Spalten der Anmeldungen behalten
+SigninLogs
+| where TimeGenerated > ago(7d)
+| project-keep TimeGenerated, UserPrincipalName, AppDisplayName, ResultType, IPAddress, Location, DeviceDetail

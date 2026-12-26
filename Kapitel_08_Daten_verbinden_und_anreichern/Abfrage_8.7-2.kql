@@ -1,0 +1,7 @@
+// Abfrage 8.7-2: Ereignisse je Quelltabelle zählen
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Ereignisse je Quelltabelle am letzten Tag
+union withsource = TableName SigninLogs, AuditLogs
+| where TimeGenerated > ago(1d)
+| summarize Events = count() by TableName

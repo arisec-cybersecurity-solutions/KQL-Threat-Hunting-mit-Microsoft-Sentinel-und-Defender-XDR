@@ -1,0 +1,16 @@
+// Abfrage 11.4-3: Visualisierung potenzieller Brute-Force-Angriffe
+// Kapitel 11, Abschnitt 11.4: Visualisierung in Microsoft-Sentinel-Workbooks
+
+// Visualisierung potenzieller Brute-Force-Angriffe
+SecurityEvent
+| where TimeGenerated > ago(14d)
+| where EventID == 4625
+| summarize FailedLoginCount = count() by TargetAccount, bin(TimeGenerated, 1h)
+| where FailedLoginCount > 10  // mehr als 10 Fehlversuche pro Stunde
+| summarize FailedLoginCount = sum(FailedLoginCount) by TargetAccount
+| top 15 by FailedLoginCount
+| render columnchart with (
+    title = "Potenzielle Brute-Force-Angriffe",
+    xcolumn = TargetAccount,
+    ycolumns = FailedLoginCount
+)

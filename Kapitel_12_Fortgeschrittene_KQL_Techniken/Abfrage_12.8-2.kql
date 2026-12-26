@@ -1,0 +1,10 @@
+// Abfrage 12.8-2: evaluate pivot(): Anmeldungen je Benutzer und Anwendung ins breite Format bringen
+// Kapitel 12, Abschnitt 12.8: Plug-in-Funktionen
+
+// Pivot: Umwandlung von Zeilen in Spalten
+let LoginData =
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize LoginCount = count() by UserPrincipalName, AppDisplayName;
+LoginData
+| evaluate pivot(AppDisplayName, sum(LoginCount), UserPrincipalName)

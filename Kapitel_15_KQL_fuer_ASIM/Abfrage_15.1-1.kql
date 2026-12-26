@@ -1,0 +1,7 @@
+// Abfrage 15.1-1: Anmeldeereignisse über den vereinheitlichenden Parser _Im_Authentication filtern
+// Kapitel 15, Abschnitt 15.1: Grundlagen des Advanced Security Information Model (ASIM)
+
+// Anmeldeereignisse zum Lab-Host und zu den Lab-Domänen über ASIM
+_Im_Authentication
+| where LogonTarget == "win11.ari-lab01.de" or TargetDomain contains "ari-sec.de" or TargetDomain contains "ari-lab01.de"
+| project TargetUsername, Type, EventType, EventProduct, Dvc, User, LogonTarget

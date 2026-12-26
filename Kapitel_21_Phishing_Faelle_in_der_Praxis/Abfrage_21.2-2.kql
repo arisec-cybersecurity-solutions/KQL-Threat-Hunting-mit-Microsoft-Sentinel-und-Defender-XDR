@@ -1,0 +1,7 @@
+// Abfrage 21.2-2: Phishing-Simulation 1 – Baseline Credential Harvest: Suche nach malicious URL mit KQL und definierter Ausgabe
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Zugelassene Klicks auf die Phishing-URL
+search "https://www.attemplate.com"
+| where ActionType == "ClickAllowed"
+| project TimeGenerated, AccountUpn, ActionType, Url, Workload

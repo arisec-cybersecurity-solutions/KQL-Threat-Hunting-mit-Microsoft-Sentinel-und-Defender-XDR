@@ -1,0 +1,7 @@
+// Abfrage 8.7-3: Tabellen per Platzhalter zusammenfassen
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Ereignisse je Defender-Tabelle (Device*) am letzten Tag
+union withsource = TableName Device*
+| where TimeGenerated > ago(1d)
+| summarize count() by TableName

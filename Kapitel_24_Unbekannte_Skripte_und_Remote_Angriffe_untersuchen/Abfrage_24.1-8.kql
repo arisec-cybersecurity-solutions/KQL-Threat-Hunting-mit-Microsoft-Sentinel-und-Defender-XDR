@@ -1,0 +1,7 @@
+// Abfrage 24.1-8: Weitere Suche in DeviceEvents
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Geräteereignisse des Hosts win11 auf Laufwerk E:\
+DeviceEvents
+| where DeviceName contains "win11"
+| where FolderPath contains "E:\\"

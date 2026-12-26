@@ -1,0 +1,11 @@
+// Abfrage 10.1-1: dynamic-Datentyp – LocationDetails
+// Kapitel 10, Abschnitt 10.1: Grundlagen des dynamic-Datentyps
+
+// Stadt, Bundesland und Koordinaten aus LocationDetails auslesen
+SigninLogs
+| extend
+City = tostring(LocationDetails.city),
+State = tostring(LocationDetails.state),
+Latitude = todouble(LocationDetails.geoCoordinates.latitude),
+Longitude = todouble(LocationDetails.geoCoordinates.longitude)
+| project City, State, Latitude, Longitude

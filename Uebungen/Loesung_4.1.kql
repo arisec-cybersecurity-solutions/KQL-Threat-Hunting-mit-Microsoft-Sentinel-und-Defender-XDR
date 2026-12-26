@@ -1,0 +1,13 @@
+// Übung 4.1: Finde mit getschema heraus, welche Spalten SigninLogs zu Ort und Gerät enthält.
+// Gib dann für die letzten 24 Stunden Zeitpunkt, Konto, Land und das Betriebssystem aus
+// DeviceDetail aus.
+
+SigninLogs
+| getschema
+| where ColumnName contains "Location"
+    or ColumnName contains "Device"
+
+SigninLogs
+| where TimeGenerated > ago(24h)
+| project TimeGenerated, UserPrincipalName, Location,
+          Betriebssystem = tostring(DeviceDetail.operatingSystem)

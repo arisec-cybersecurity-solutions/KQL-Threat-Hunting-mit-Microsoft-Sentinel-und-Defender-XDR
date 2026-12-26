@@ -1,0 +1,8 @@
+// Abfrage 12.9-2: parse_path: Dateiname und Erweiterung aus einem Pfad lösen
+// Kapitel 12, Abschnitt 12.9: Spezialisierte Parser-Funktionen
+
+// Analyse von Dateipfaden
+SecurityEvent
+| where EventID == 4663 // Dateizugriff
+| extend ParsedPath = parse_path(ObjectName)
+| project TimeGenerated, Account, Computer, ObjectName, ParsedPath.Filename, ParsedPath.Extension

@@ -1,0 +1,10 @@
+// Abfrage 4.9-2: JSON-Funktionen an einem Beispielstring testen
+// Kapitel 4, Abschnitt 4.9: Arbeiten mit dynamischen Daten (JSON)
+
+// JSON-Funktionen an einem Beispielstring testen
+let jsonString = '{"name": "John", "age": 30, "city": "New York"}';
+print
+ParsedJson = parse_json(jsonString),   // parse_json(): Wandelt String in JSON
+ParsedJsonAlt = todynamic(jsonString),  // todynamic(): Alias für parse_json()
+Keys = bag_keys(parse_json(jsonString)), // bag_keys(): Gibt alle Schlüssel zurück
+HasCity = bag_has_key(parse_json(jsonString), "city") // bag_has_key(): Prüft, ob Schlüssel existiert

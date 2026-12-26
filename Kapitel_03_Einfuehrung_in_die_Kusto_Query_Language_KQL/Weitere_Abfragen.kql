@@ -1,0 +1,14 @@
+// Kapitel 3: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// KQL-Gegenstück zur SQL-Abfrage: die zehn meistgenutzten Anwendungen
+SigninLogs
+| where TimeGenerated between (datetime(2025-08-01) .. datetime(2026-09-01))
+| summarize Count = count() by AppDisplayName
+| top 10 by Count desc
+
+// Die zehn Konten mit den meisten erfolgreichen Anmeldungen
+SigninLogs
+| where ResultType == "0"
+| summarize Count = count() by Identity
+| top 10 by Count desc

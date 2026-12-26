@@ -1,0 +1,6 @@
+// Abfrage 4.1-3: Suche mit search in auf ausgewählte Tabellen begrenzen
+// Kapitel 4, Abschnitt 4.1: Grundlegende Tabellenreferenz
+
+// Nur SigninLogs und DeviceNetworkInfo nach der IP durchsuchen
+search in (SigninLogs, DeviceNetworkInfo) "10.0.0.129"
+| where TimeGenerated > ago(1d)

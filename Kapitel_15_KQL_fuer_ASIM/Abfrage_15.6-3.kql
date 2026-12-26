@@ -1,0 +1,7 @@
+// Abfrage 15.6-3: Aufruf des Parsers mit zusätzlichen Bedingungen
+// Kapitel 15, Abschnitt 15.6: Erstellen eigener ASIM-Parser
+
+// Netzwerkereignisse des Domain Controllers dc01 über den Parser
+NetworkSession_DeviceNetworkEvents
+| where TimeGenerated > ago(1d)
+| where SrcHostname == "dc01.ari-sec.de"

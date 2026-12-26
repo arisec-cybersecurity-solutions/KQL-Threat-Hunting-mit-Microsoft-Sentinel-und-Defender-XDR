@@ -1,0 +1,8 @@
+// Abfrage 11.1-1: Sicherheitswarnungen pro Tag als Zeitdiagramm
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// Zeitbasierte Visualisierung: Sicherheitswarnungen pro Tag
+SecurityAlert
+| where TimeGenerated > ago(30d)
+| summarize AlertCount = count() by bin(TimeGenerated, 1d)
+| render timechart

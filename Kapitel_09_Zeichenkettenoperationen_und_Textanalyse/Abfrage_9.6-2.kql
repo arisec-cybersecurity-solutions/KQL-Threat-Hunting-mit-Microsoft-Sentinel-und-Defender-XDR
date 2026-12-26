@@ -1,0 +1,6 @@
+// Abfrage 9.6-2: Vergleich ohne Beachtung der Groß-/Kleinschreibung mit =~
+// Kapitel 9, Abschnitt 9.6: Stringvergleiche und -muster
+
+// ohne Beachtung der Groß-/Kleinschreibung
+SecurityEvent
+| where TargetAccount =~ "win11\\administrator"

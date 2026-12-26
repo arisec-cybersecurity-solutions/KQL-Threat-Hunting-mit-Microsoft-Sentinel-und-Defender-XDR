@@ -1,0 +1,14 @@
+// Abfrage 9.11-1: Schlüssel-Wert-Paare aus einer Protokollzeile lesen
+// Kapitel 9, Abschnitt 9.11: Parsen von Schlüssel-Wert-Paaren
+
+// Schlüssel-Wert-Paare aus einer Protokollzeile in Spalten lesen
+let LogLine = "action=login user=ari.sec status=success ip=192.168.1.100 time=2023-04-15T14:30:25";
+print LogLine
+| parse-kv LogLine as (
+    action:string,
+    user:string,
+    status:string,
+    ip:string,
+    ['time']:datetime
+)
+with (pair_delimiter=' ', kv_delimiter='=')

@@ -1,0 +1,33 @@
+// Abfrage 4.6-2: Abfrage mit Kommentarkopf zur Dokumentation
+// Kapitel 4, Abschnitt 4.6: Kommentare und Formatierung
+
+//===========================================================
+// Abfrage: Brute-Force-Erkennung
+// Zweck: Identifiziert potenzielle Brute-Force-Angriffe
+//        auf Benutzerkonten
+// Autor: Max Mustermann
+// Datum: 2026-12-23
+//===========================================================
+// Parameter:
+// - Zeitfenster: 10 Tage
+// - Schwellenwert: 3 fehlgeschlagene Anmeldungen
+//===========================================================
+// Ausgabe:
+// - Identity: Identität des betroffenen Benutzerkontos
+// - Geraet: Gerätename aus den Anmeldedetails
+// - FailedLogins: Anzahl fehlgeschlagener Anmeldungen
+// - FirstAttempt: Zeitpunkt des ersten Fehlversuchs
+// - LastAttempt: Zeitpunkt des letzten Fehlversuchs
+// - TimeSpan: Zeitspanne zwischen erstem und letztem Versuch
+//===========================================================
+SigninLogs
+| where TimeGenerated > ago(10d)
+| where ResultType != "0"
+| summarize
+    FailedLogins = count(),
+    FirstAttempt = min(TimeGenerated),
+    LastAttempt = max(TimeGenerated)
+    by Identity, Geraet = tostring(DeviceDetail.displayName)
+| extend TimeSpan = LastAttempt - FirstAttempt
+| where FailedLogins >= 3
+| sort by FailedLogins desc

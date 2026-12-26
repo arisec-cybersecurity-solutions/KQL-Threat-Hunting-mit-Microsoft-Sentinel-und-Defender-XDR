@@ -1,0 +1,44 @@
+// Abfrage 12.7-1: materialize() – drei Quellen einmal zusammenführen, dreimal auswerten
+// Kapitel 12, Abschnitt 12.7: Wann materialize() sinnvoll ist
+
+let timeRange = 30d;
+let securityData = materialize(
+    union
+        (
+            SecurityEvent
+            | where TimeGenerated > ago(timeRange)
+            | extend NormalizedUser = tostring(Account)
+            | extend TableName = "SecurityEvent"
+        ),
+        (
+            SigninLogs
+            | where TimeGenerated > ago(timeRange)
+            | extend NormalizedUser = tostring(UserPrincipalName)
+            | extend TableName = "SigninLogs"
+        ),
+        (
+            AuditLogs
+            | where TimeGenerated > ago(timeRange)
+            | extend NormalizedUser = tostring(InitiatedBy.user.userPrincipalName)
+            | extend TableName = "AuditLogs"
+        )
+    | where isnotempty(NormalizedUser)
+    | project TimeGenerated, NormalizedUser, TableName
+);
+// Analyse 1: Top 10 Benutzer
+let Analyse1 =
+    securityData
+    | summarize EventCount = count() by NormalizedUser, TableName
+    | top 10 by EventCount
+    | extend Analyse = "Top10";
+// Analyse 2: Zeitverlauf
+let Analyse2 =
+    securityData
+    | summarize EventCount = count() by bin(TimeGenerated, 1d), TableName
+    | extend Analyse = "Zeitverlauf";
+// Analyse 3: Datenquellen
+let Analyse3 =
+    securityData
+    | summarize EventCount = count() by TableName
+    | extend Analyse = "Quellen";
+union Analyse1, Analyse2, Analyse3

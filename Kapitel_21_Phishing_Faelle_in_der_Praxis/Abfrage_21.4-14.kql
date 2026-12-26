@@ -1,0 +1,26 @@
+// Abfrage 21.4-14: Phishing-Simulation 2 – Interaktive Benutzeranmeldungen untersuchen
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Interaktive Anmeldungen des betroffenen Benutzers
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+let AffectedUser = "Maximilian Olo";
+SigninLogs
+| where TimeGenerated between (InvestigationStart .. InvestigationEnd)
+| where Identity contains AffectedUser
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    OperationName,
+    Category,
+    ResultType,
+    ResultSignature,
+    Location,
+    AppDisplayName,
+    ClientAppUsed,
+    DeviceDetail,
+    LocationDetails,
+    ServicePrincipalName,
+    IPAddress

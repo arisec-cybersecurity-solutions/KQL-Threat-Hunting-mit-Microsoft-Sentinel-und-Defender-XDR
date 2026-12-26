@@ -1,0 +1,6 @@
+// Kapitel 5: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// E-Mails von beliebigen Absendern der Domain example.com finden
+EmailEvents
+| where SenderMailFromAddress matches regex @"^[a-zA-Z0-9._%+-]+@example\.com$"

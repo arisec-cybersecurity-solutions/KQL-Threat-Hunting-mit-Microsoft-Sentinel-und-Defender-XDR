@@ -1,0 +1,40 @@
+// Abfrage 14.5-1: NRT-Regel, die neue Benutzerkonten und Administrator-Rollenzuweisungen erkennt
+// Kapitel 14, Abschnitt 14.5: NRT-Regeln (Near-Real-Time)
+
+// NRT: Neue Benutzerkonten und Administrator-Rollenzuweisungen erkennen
+AuditLogs
+| where TimeGenerated > ago(5m)
+| where OperationName in ("Add user", "Add member to role")
+| mv-expand TargetResource = TargetResources
+| extend
+    TargetUser = tostring(TargetResource.userPrincipalName),
+    InitiatedByUser = tostring(InitiatedBy.user.userPrincipalName),
+    InitiatedByApp = tostring(InitiatedBy.app.displayName)
+| mv-expand ModifiedProperty = TargetResource.modifiedProperties
+| extend
+    PropertyName = tostring(ModifiedProperty.displayName),
+    RoleName = tostring(parse_json(tostring(ModifiedProperty.newValue)))
+| where OperationName == "Add user"
+    or (
+        OperationName == "Add member to role"
+        and PropertyName == "Role.DisplayName"
+        and RoleName has "Administrator"
+    )
+| summarize
+    RoleName = take_anyif(RoleName, PropertyName == "Role.DisplayName")
+    by TimeGenerated, OperationName, TargetUser, InitiatedByUser, InitiatedByApp
+| extend
+    EventType = case(
+        OperationName == "Add user", "Neues Benutzerkonto",
+        OperationName == "Add member to role", "Administrator-Rollenzuweisung",
+        "Sonstiges"
+    ),
+    InitiatedBy = iff(isnotempty(InitiatedByUser), InitiatedByUser, InitiatedByApp)
+| project
+    TimeGenerated,
+    EventType,
+    OperationName,
+    InitiatedBy,
+    TargetUser,
+    RoleName
+| order by TimeGenerated desc

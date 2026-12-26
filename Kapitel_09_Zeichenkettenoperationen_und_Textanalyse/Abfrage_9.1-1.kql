@@ -1,0 +1,8 @@
+// Abfrage 9.1-1: Befehlszeilen nach ihrer Länge sortieren
+// Kapitel 9, Abschnitt 9.1: Stringfunktionen
+
+// Länge von Strings bestimmen
+DeviceProcessEvents
+| extend CommandLineLength = strlen(ProcessCommandLine)
+| project TimeGenerated, ProcessCommandLine, CommandLineLength
+| sort by CommandLineLength desc

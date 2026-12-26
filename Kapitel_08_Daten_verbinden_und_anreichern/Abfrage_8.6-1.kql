@@ -1,0 +1,30 @@
+// Abfrage 8.6-1: Anmelde- und Audit-Ereignisse zu einer Zeitleiste vereinheitlichen
+// Kapitel 8, Abschnitt 8.6: Union mit unterschiedlichen Schemas
+
+// Successful sign-ins and Entra ID audit changes (last 10 days)
+union isfuzzy=true
+(
+    SigninLogs
+    | where TimeGenerated > ago(10d)
+    | where ResultType == "0"
+    | project
+        TimeGenerated,
+        TableName = "SigninLogs",
+        EventType = "Successful Sign-in",
+        UserName = tolower(UserPrincipalName),
+        IPAddress,
+        Location = tostring(Location)
+),
+(
+    AuditLogs
+    | where TimeGenerated > ago(10d)
+    | where OperationName has_any ("add", "update", "remove")
+    | project
+        TimeGenerated,
+        TableName = "AuditLogs",
+        EventType = strcat("Audit: ", OperationName),
+        UserName = tolower(tostring(InitiatedBy.user.userPrincipalName)),
+        IPAddress = tostring(InitiatedBy.user.ipAddress),
+        Location = ""
+)
+| order by TimeGenerated desc

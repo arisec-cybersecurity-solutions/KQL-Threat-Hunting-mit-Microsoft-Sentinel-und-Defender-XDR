@@ -1,0 +1,8 @@
+// Abfrage 6.8-1: Anmeldungen pro Stunde mit bin() aggregieren
+// Kapitel 6, Abschnitt 6.8: Zeitbasierte Aggregationen
+
+// Anzahl der Anmeldungen pro Stunde
+SigninLogs
+| where TimeGenerated > ago(1d)
+| summarize LoginCount = count() by bin(TimeGenerated, 1h)
+| sort by TimeGenerated asc

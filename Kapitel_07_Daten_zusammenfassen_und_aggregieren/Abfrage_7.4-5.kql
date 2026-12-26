@@ -1,0 +1,14 @@
+// Abfrage 7.4-5: Erkennung ungewöhnlicher Anmeldeorte
+// Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
+
+// Benutzer mit Anmeldungen aus mehr als zwei Ländern in 7 Tagen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| extend Country = trim(" ", tolower(tostring(LocationDetails.countryOrRegion)))
+| where isnotempty(Country)
+| summarize
+    CountryCount = dcount(Country),
+    Countries    = make_set(Country)
+  by UserPrincipalName
+| where CountryCount > 2
+| sort by CountryCount desc

@@ -1,0 +1,12 @@
+// Abfrage 6.9-2: Anomalien in stündlichen Anmeldungen mit series_decompose_anomalies() erkennen
+// Kapitel 6, Abschnitt 6.9: Zeitreihenanalyse
+
+// Anomalien in stündlichen Anmeldungen erkennen
+SigninLogs
+| where TimeGenerated > ago(14d)  // Längerer Zeitraum für bessere Saisonalitätserkennung
+| make-series LoginCount = count() default=0 on TimeGenerated from ago(14d) to now() step 1h
+| extend (anomalies, score, baseline) = series_decompose_anomalies(LoginCount, 1.5, 24)  // 1.5 = Schwellenwert, 24 = Saisonalität (Stunden pro Tag)
+| mv-expand TimeGenerated, LoginCount, anomalies, score, baseline
+| where anomalies != 0  // Nur Anomalien anzeigen
+| project TimeGenerated, LoginCount, baseline, score
+| render timechart

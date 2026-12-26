@@ -1,0 +1,28 @@
+// Abfrage 8.9-3: Lateral Movement über mehrere Datenquellen aufspüren
+// Kapitel 8, Abschnitt 8.9: Praxisbeispiele zu Kapitel 8
+
+// Identifizierung potenzieller lateraler Bewegung
+let suspiciousLogons = SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4624 // Erfolgreiche Anmeldung
+| where LogonType in (3, 10) // Netzwerk- und RemoteInteractive-Anmeldungen
+| project LogonTime = TimeGenerated, SourceComputer = WorkstationName, TargetComputer = Computer, Account;
+let processCreations = SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4688 // Prozesserstellung
+| where Process in ("cmd.exe", "powershell.exe", "psexec.exe", "wmic.exe")
+| project ProcessTime = TimeGenerated, Computer, Account, Process, CommandLine;
+suspiciousLogons
+| join kind=inner (
+    processCreations
+) on $left.TargetComputer == $right.Computer and $left.Account == $right.Account
+| where ProcessTime >= LogonTime and ProcessTime <= datetime_add('minute', 5, LogonTime)
+| project
+    LogonTime,
+    ProcessTime,
+    Account,
+    SourceComputer,
+    TargetComputer,
+    Process,
+    CommandLine
+| order by LogonTime desc

@@ -1,0 +1,9 @@
+// Abfrage 5.4-2: PowerShell- und cmd.exe-Starts ohne Dienstkonten mit in~ und !in~
+// Kapitel 5, Abschnitt 5.4: Filtern mit Listen
+
+// PowerShell- und cmd.exe-Starts (1 Tag) ohne Dienstkonten
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where FileName in~ ("powershell.exe", "pwsh.exe", "cmd.exe")          // findet auch PowerShell.EXE
+| where AccountName !in~ ("system", "local service", "network service")  // Dienstkonten ausschließen
+| project TimeGenerated, DeviceName, AccountName, FileName, ProcessCommandLine

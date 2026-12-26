@@ -1,0 +1,9 @@
+// Abfrage 10.7-4: Die ersten vier Argumente herausgreifen
+// Kapitel 10, Abschnitt 10.7: Arbeiten mit Arrays
+
+// Die ersten Argumente von PowerShell-Befehlszeilen herausgreifen
+DeviceProcessEvents
+| where FileName =~ "powershell.exe"
+| extend Args = split(ProcessCommandLine, " ")
+| extend FirstFourArgs = array_slice(Args, 0, 3)
+| project TimeGenerated, DeviceName, FileName, FirstFourArgs

@@ -1,0 +1,6 @@
+// Abfrage 9.3-1: Den Domänenteil aus einem UPN herausschneiden
+// Kapitel 9, Abschnitt 9.3: Teilstrings extrahieren
+
+// Extrahieren des Domänennamens aus einem UPN
+SigninLogs
+| extend Domain = substring(UserPrincipalName, indexof(UserPrincipalName, "@") + 1, strlen(UserPrincipalName))

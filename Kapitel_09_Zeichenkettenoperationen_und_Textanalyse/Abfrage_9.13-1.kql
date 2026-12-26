@@ -1,0 +1,13 @@
+// Abfrage 9.13-1: Kodierte PowerShell-Befehle im Klartext
+// Kapitel 9, Abschnitt 9.13: Praktische Beispiele zu Kapitel 9
+
+// Kodierte PowerShell-Befehle finden und im Klartext zeigen
+DeviceProcessEvents
+| where TimeGenerated > ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| extend Kodiert = extract(@"(?i)\s-e(?:c|n[a-z]*)?\s+([A-Za-z0-9+/]{16,}={0,2})", 1, ProcessCommandLine)
+| where isnotempty(Kodiert)
+| extend Klartext = replace_regex(base64_decode_tostring(Kodiert), @"\x00", "")
+| extend Verdaechtig = extract_all(@"(?i)(downloadstring|invoke-expression|iex|frombase64string|net\.webclient|start-bitstransfer)", Klartext)
+| project TimeGenerated, DeviceName, AccountName, Klartext, Verdaechtig
+| sort by TimeGenerated desc

@@ -1,0 +1,7 @@
+// Abfrage 24.1-14: Nach dem Löschbefehl del suchen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Geräteereignisse mit dem Löschbefehl del in AdditionalFields
+DeviceEvents
+| where isnotempty(AdditionalFields)
+| where AdditionalFields contains "del"

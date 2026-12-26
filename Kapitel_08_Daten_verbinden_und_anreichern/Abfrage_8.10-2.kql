@@ -1,0 +1,31 @@
+// Abfrage 8.10-2: Anmeldung, Prozessstart und Netzwerkverbindung verketten
+// Kapitel 8, Abschnitt 8.10: Fortgeschrittene Join-Techniken
+
+// Korrelation von Anmeldungen, Prozesserstellungen und Netzwerkverbindungen
+let TimeRange = 10d;
+let CorrelationWindow = 5m;
+let logons = SecurityEvent
+| where TimeGenerated > ago(TimeRange)
+| where EventID == 4624
+| project LogonTime = TimeGenerated, Computer = tolower(Computer), Account;
+let processes = SecurityEvent
+| where TimeGenerated > ago(TimeRange)
+| where EventID == 4688
+| project ProcessTime = TimeGenerated, Computer = tolower(Computer), Account,
+          Process = NewProcessName,
+          NewProcessId = tolower(NewProcessId);
+let connections = DeviceNetworkEvents
+| where TimeGenerated > ago(TimeRange)
+| project ConnectionTime = TimeGenerated, DeviceName = tolower(DeviceName),
+          InitiatingProcessId = strcat("0x", tohex(InitiatingProcessId)),
+          RemoteIP, RemotePort;
+logons
+| join kind=inner (processes) on Computer, Account
+| where ProcessTime between (LogonTime .. (LogonTime + CorrelationWindow))
+| join kind=inner (connections)
+    on $left.Computer == $right.DeviceName
+    and $left.NewProcessId == $right.InitiatingProcessId
+| where ConnectionTime between (ProcessTime .. (ProcessTime + CorrelationWindow))
+| project LogonTime, ProcessTime, ConnectionTime,
+          Computer, Account, Process, RemoteIP, RemotePort
+

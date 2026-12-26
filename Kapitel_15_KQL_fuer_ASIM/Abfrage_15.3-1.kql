@@ -1,0 +1,7 @@
+// Abfrage 15.3-1: Netzwerksitzungen der letzten Stunde zu einer bestimmten Ziel-IP-Adresse
+// Kapitel 15, Abschnitt 15.3: ASIM-Parser und ihre Verwendung
+
+// Verwendung eines vereinheitlichenden Parsers für alle Netzwerksitzungen
+_Im_NetworkSession
+| where TimeGenerated > ago(1h)
+| where DstIpAddr == "10.0.0.1"

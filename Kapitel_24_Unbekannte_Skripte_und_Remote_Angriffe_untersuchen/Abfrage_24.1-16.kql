@@ -1,0 +1,102 @@
+// Abfrage 24.1-16: Kombinierte Hunting-Abfrage über alle relevanten Tabellen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Hinweise auf AES-Verschlüsselung (7 Tage) in vier Tabellen
+let Lookback = 7d;
+let Indicators = dynamic([
+    "System.Security.Cryptography.Aes",
+    "GenerateKey",
+    "GenerateIV",
+    "CreateEncryptor",
+    "CryptoStream",
+    "System.IO.File",
+    "OpenRead",
+    "Create(",
+    "aes_key.json",
+    ".aes",
+    ".iv",
+    "E:\\SystemFiles",
+    "E:\\EncryptedFiles"
+]);
+union
+(
+    DeviceProcessEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName in~ ("powershell.exe", "pwsh.exe", "cmd.exe")
+       or ProcessCommandLine has_any (Indicators)
+       or InitiatingProcessCommandLine has_any (Indicators)
+    | where ProcessCommandLine has_any (Indicators)
+       or InitiatingProcessCommandLine has_any (Indicators)
+    | project Timestamp,
+              TableName = "DeviceProcessEvents",
+              EventCategory = "Process",
+              DeviceId,
+              DeviceName,
+              ActionType,
+              Account = InitiatingProcessAccountName,
+              FileName,
+              FolderPath,
+              Details = ProcessCommandLine,
+              InitiatingProcessFileName,
+              InitiatingProcessCommandLine
+),
+(
+    DeviceFileEvents
+    | where Timestamp > ago(Lookback)
+    | where FileName =~ "aes_key.json"
+       or FileName endswith ".aes"
+       or FileName endswith ".iv"
+       or FolderPath startswith @"E:\SystemFiles\"
+       or FolderPath startswith @"E:\EncryptedFiles\"
+       or InitiatingProcessCommandLine has_any (Indicators)
+    | project Timestamp,
+              TableName = "DeviceFileEvents",
+              EventCategory = "File",
+              DeviceId,
+              DeviceName,
+              ActionType,
+              Account = InitiatingProcessAccountName,
+              FileName,
+              FolderPath,
+              Details = strcat(ActionType, " | ", FolderPath),
+              InitiatingProcessFileName,
+              InitiatingProcessCommandLine
+),
+(
+    DeviceEvents
+    | where Timestamp > ago(Lookback)
+    | where isnotempty(AdditionalFields)
+    | where AdditionalFields has_any (Indicators)
+       or InitiatingProcessCommandLine has_any (Indicators)
+    | project Timestamp,
+              TableName = "DeviceEvents",
+              EventCategory = "Device",
+              DeviceId,
+              DeviceName,
+              ActionType,
+              Account = InitiatingProcessAccountName,
+              FileName = "",
+              FolderPath = "",
+              Details = tostring(AdditionalFields),
+              InitiatingProcessFileName,
+              InitiatingProcessCommandLine
+),
+(
+    DeviceNetworkEvents
+    | where Timestamp > ago(Lookback)
+    | where InitiatingProcessFileName in~ ("powershell.exe", "pwsh.exe")
+       or InitiatingProcessCommandLine has_any (Indicators)
+    | project Timestamp,
+              TableName = "DeviceNetworkEvents",
+              EventCategory = "Network",
+              DeviceId,
+              DeviceName,
+              ActionType,
+              Account = InitiatingProcessAccountName,
+              FileName = InitiatingProcessFileName,
+              FolderPath = "",
+              Details = strcat("RemoteUrl=", RemoteUrl, " | RemoteIP=", RemoteIP, " | RemotePort=", RemotePort, " | Protocol=", Protocol),
+              InitiatingProcessFileName,
+              InitiatingProcessCommandLine
+)
+| order by Timestamp asc

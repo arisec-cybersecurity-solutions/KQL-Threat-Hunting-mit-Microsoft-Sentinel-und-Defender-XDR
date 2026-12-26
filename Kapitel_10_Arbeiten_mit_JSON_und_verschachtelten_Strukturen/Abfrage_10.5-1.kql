@@ -1,0 +1,12 @@
+// Abfrage 10.5-1: Standort- und Geräteinformationen aus den dynamic-Spalten der Tabelle SigninLogs auspacken
+// Kapitel 10, Abschnitt 10.5: dynamic-Spalten in der Praxis
+
+// Standort- und Gerätedaten der Anmeldungen auspacken (1 Tag)
+SigninLogs
+| where TimeGenerated >= ago(1d)
+| extend countryOrRegion_ = tostring(LocationDetails.countryOrRegion)
+| extend city_ = tostring(LocationDetails.city)
+| extend state_ = tostring(LocationDetails.state)
+| extend operatingSystem_ = tostring(DeviceDetail.operatingSystem)
+| extend browser_ = tostring(DeviceDetail.browser)
+| project TimeGenerated, countryOrRegion_, city_, state_, operatingSystem_, browser_

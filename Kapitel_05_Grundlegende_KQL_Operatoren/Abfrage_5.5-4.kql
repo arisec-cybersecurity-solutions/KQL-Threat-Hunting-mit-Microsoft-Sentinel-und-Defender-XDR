@@ -1,0 +1,9 @@
+// Abfrage 5.5-4: Die zehn Konten mit den meisten Fehlanmeldungen
+// Kapitel 5, Abschnitt 5.5: Sortieren und begrenzen mit sort by, take, top und distinct
+
+// Top 10 Konten mit Fehlanmeldungen des letzten Tages
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where ResultType != "0"
+| summarize FailedSignIns = count() by UserPrincipalName
+| top 10 by FailedSignIns

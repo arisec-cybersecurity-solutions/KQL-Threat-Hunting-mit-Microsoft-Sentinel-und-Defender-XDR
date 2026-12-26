@@ -1,0 +1,20 @@
+// Abfrage 4.8-2: Low-and-Slow-Angriffe über verteilte Fehlanmeldungen aufspüren
+// Kapitel 4, Abschnitt 4.8: Arbeiten mit datetime und timespan
+
+// Low-and-Slow: viele, über Stunden verteilte Fehlanmeldungen
+SigninLogs
+| where TimeGenerated >= ago(7d)
+| where ResultType != "0"
+| summarize
+    FirstFailedSignIn = min(TimeGenerated),
+    LastFailedSignIn = max(TimeGenerated),
+    FailedSignIns = count(),
+    SourceIPs = make_set(IPAddress, 20),
+    Applications = make_set(AppDisplayName, 20)
+    by UserPrincipalName
+| extend Duration = LastFailedSignIn - FirstFailedSignIn
+| where FailedSignIns >= 10
+| where Duration > 1h
+| extend
+    InvestigationStart = FirstFailedSignIn - 30m,
+    InvestigationEnd = LastFailedSignIn + 30m

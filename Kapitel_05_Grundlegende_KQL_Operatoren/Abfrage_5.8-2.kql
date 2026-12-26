@@ -1,0 +1,8 @@
+// Abfrage 5.8-2: Anmeldungen mit iff() in Erfolg und Fehlschlag einteilen
+// Kapitel 5, Abschnitt 5.8: Bedingte Spalten mit iff oder case
+
+// Anmeldungen mit iff() in Erfolg und Fehlschlag einteilen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| extend LoginResult = iff(ResultType == "0", "Erfolg", "Fehlschlag")
+| project TimeGenerated, UserPrincipalName, ResultType, LoginResult

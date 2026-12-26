@@ -1,0 +1,7 @@
+// Abfrage 7.2-7: Anzahl eindeutiger Benutzer mit dcount() ermitteln
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+//Anzahl der eindeutigen Benutzer in den letzten 7 Tagen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize UniqueUsers = dcount(UserPrincipalName)

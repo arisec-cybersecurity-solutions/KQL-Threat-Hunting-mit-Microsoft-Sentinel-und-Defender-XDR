@@ -1,0 +1,25 @@
+// Abfrage 9.13-2: Downloads per Bordmittel mit Verbindungsabgleich
+// Kapitel 9, Abschnitt 9.13: Praktische Beispiele zu Kapitel 9
+
+// Downloads per Bordmittel: Domain aus der Befehlszeile, abgeglichen mit echten Verbindungen
+let Zeitraum = 7d;
+let Downloads = DeviceProcessEvents
+    | where TimeGenerated > ago(Zeitraum)
+    | where FileName in~ ("certutil.exe", "bitsadmin.exe", "curl.exe", "mshta.exe")
+    | extend Url = extract(@'(?i)(https?://[^\s"]+)', 1, ProcessCommandLine)
+    | where isnotempty(Url)
+    | extend Domain = tolower(extract(@'(?i)^https?://([^/:]+)', 1, Url))
+    | project TimeGenerated, DeviceId, DeviceName, FileName, Url, Domain;
+let Verbindungen = DeviceNetworkEvents
+    | where TimeGenerated > ago(Zeitraum)
+    | where ActionType == "ConnectionSuccess"
+    | extend Domain = tolower(extract(@'(?i)^(?:https?://)?([^/:]+)', 1, RemoteUrl))
+    | summarize Verbindungen = count() by DeviceId, Domain;
+Downloads
+| join kind=leftouter Verbindungen on DeviceId, Domain
+| summarize Geraete   = dcount(DeviceId),
+            Aufrufe   = count(),
+            Verbunden = countif(Verbindungen > 0),
+            Beispiel  = take_any(Url)
+            by Domain, FileName
+| sort by Geraete desc

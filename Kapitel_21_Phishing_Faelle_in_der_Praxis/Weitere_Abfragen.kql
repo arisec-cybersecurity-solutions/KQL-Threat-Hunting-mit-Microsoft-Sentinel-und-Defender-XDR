@@ -1,0 +1,32 @@
+// Kapitel 21: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// Alle Tabellen nach der Absenderadresse durchsuchen
+search "arisec2025@gmail.com"
+
+// Treffer zur Absenderadresse auf die letzten 2 Tage eingrenzen
+search "arisec2025@gmail.com"
+| where TimeGenerated > ago(2d)
+
+// Zusätzlich auf den Betreff der Phishing-Mail filtern
+search "arisec2025@gmail.com"
+| where TimeGenerated > ago(2d)
+| where Subject == "Failed messages to you"
+
+// Alle Tabellen nach der Phishing-URL durchsuchen
+search "https://www.attemplate.com"
+
+// Alle Tabellen nach dem Betreff der Phishing-Mail durchsuchen
+search "Project Manager - Job description"
+| where TimeGenerated > ago(1d)
+
+// E-Mail-Anhänge vom Dateityp docx
+EmailAttachmentInfo
+| where TimeGenerated > ago(1d)
+| where FileType contains "docx"
+| where SenderFromAddress has "arisec2025@gmail.com"
+
+// Anmeldungen des Benutzers über den UPN abfragen
+let AffectedUser = "Maximilian.Olo@ari-sec.de";
+SigninLogs
+| where UserPrincipalName =~ AffectedUser

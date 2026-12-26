@@ -1,0 +1,7 @@
+// Kapitel 2: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+union isfuzzy=true withsource=Tabelle
+    AzureActivity, SigninLogs, AuditLogs, OfficeActivity, SecurityEvent, DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| summarize Zeilen = count(), Letzter_Eintrag = max(TimeGenerated) by Tabelle

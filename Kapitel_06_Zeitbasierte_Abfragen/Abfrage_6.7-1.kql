@@ -1,0 +1,6 @@
+// Abfrage 6.7-1: Relativer Zeitraum mit ago()
+// Kapitel 6, Abschnitt 6.7: Relative Zeitangaben mit ago()
+
+// Office-Aktivitäten der letzten 2 Stunden
+OfficeActivity
+| where TimeGenerated > ago(2h)

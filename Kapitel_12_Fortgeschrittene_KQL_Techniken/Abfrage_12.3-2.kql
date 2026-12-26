@@ -1,0 +1,16 @@
+// Abfrage 12.3-2: Tabellenvariable zweimal auswerten: nach Konto und im Zeitverlauf
+// Kapitel 12, Abschnitt 12.3: Tabellenvariablen mit let
+
+// Mehrfache Verwendung einer Tabellenvariable
+let failedLogins =
+SecurityEvent
+| where TimeGenerated > ago(10d)
+| where EventID == 4625;
+// Analyse nach Konto
+failedLogins
+| summarize FailedLoginCount = count() by Account
+| top 10 by FailedLoginCount;
+// Analyse nach Stunde
+failedLogins
+| summarize FailedLoginCount = count() by bin(TimeGenerated, 1h)
+| render timechart

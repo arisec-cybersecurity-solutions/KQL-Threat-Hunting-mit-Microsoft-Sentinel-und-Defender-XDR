@@ -1,0 +1,12 @@
+// Abfrage 11.3-1: Visualisierung von Anomalien in Anmeldedaten
+// Kapitel 11, Abschnitt 11.3: Fortgeschrittene Visualisierungstechniken
+
+// Visualisierung von Anomalien in Anmeldedaten
+SigninLogs
+| where TimeGenerated > ago(30d)
+| make-series LoginCount = count() default=0 on TimeGenerated in range(ago(30d), now(), 1h)
+| extend (anomalies, score, baseline) = series_decompose_anomalies(LoginCount, 1.5, 168)
+| render timechart with (
+    title = "Sign-ins with Anomaly Detection",
+    ymin = 0
+)

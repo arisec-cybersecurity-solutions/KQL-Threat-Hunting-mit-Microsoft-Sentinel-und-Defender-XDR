@@ -1,0 +1,12 @@
+// Abfrage 18.4-5: Anmeldungen auf kritischen Systemen aus SecurityEvent
+// Kapitel 18, Abschnitt 18.4: KQL-Abfragen nach Hunting-Methode
+
+// Interaktive Anmeldungen auf kritischen Systemen (24 Stunden)
+let CriticalAssets = dynamic(["DC01", "DC02"]);
+SecurityEvent
+| where TimeGenerated > ago(24h)
+| where Computer has_any (CriticalAssets)
+| where EventID == 4624  // Erfolgreiche Anmeldung
+| where LogonType !in (3, 5)  // Ausschluss typischer Service- und Netzwerk-Logons
+| project TimeGenerated, Computer, Account, LogonType, IpAddress
+| order by TimeGenerated desc

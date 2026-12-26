@@ -1,0 +1,8 @@
+// Abfrage 6.9-3: Anomalien der letzten 7 Tage je Anomalieregel
+// Kapitel 6, Abschnitt 6.9: Zeitreihenanalyse
+
+// Anomalien der letzten 7 Tage je Anomalieregel
+Anomalies
+| where TimeGenerated > ago(7d)
+| summarize AnomalyCount = count(), MaxScore = max(Score) by AnomalyTemplateName
+| sort by AnomalyCount desc

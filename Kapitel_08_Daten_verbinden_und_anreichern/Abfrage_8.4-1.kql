@@ -1,0 +1,30 @@
+// Abfrage 8.4-1: Korrelation von Identitäten, Anmeldungen und Warnungen
+// Kapitel 8, Abschnitt 8.4: Mehrfache Joins für komplexe Korrelationen
+
+// Komplexe Korrelation über mehrere Datenquellen
+let timeRange = 30d;
+let accounts =
+IdentityInfo
+| where TimeGenerated > ago(timeRange)
+| summarize arg_max(TimeGenerated, *) by AccountUpn
+| project AccountUpn, Department, JobTitle, Country;
+let signins =
+SigninLogs
+| where TimeGenerated > ago(timeRange)
+| where ResultType == 0 // Erfolgreiche Anmeldungen
+| project SigninTime = TimeGenerated, UserPrincipalName, IPAddress,
+Location = tostring(LocationDetails.countryOrRegion);
+let alerts =
+SecurityAlert
+| where TimeGenerated > ago(timeRange)
+| project AlertTime = TimeGenerated, CompromisedEntity, AlertName,
+AlertSeverity;
+signins
+| join kind=leftouter (
+accounts
+) on $left.UserPrincipalName == $right.AccountUpn
+| join kind=leftouter (
+alerts
+) on $left.UserPrincipalName == $right.CompromisedEntity
+| where isnotempty(AlertName) // Nur Benutzer mit Warnungen
+| project SigninTime, UserPrincipalName, IPAddress, Location, Department, JobTitle, AlertTime, AlertName, AlertSeverity

@@ -1,0 +1,8 @@
+// Abfrage 5.6-3: | project-rename – OperationName mit project-rename in Action umbenennen
+// Kapitel 5, Abschnitt 5.6: Spaltenauswahl mit project
+
+// Spalte OperationName in Action umbenennen
+AuditLogs
+| where TimeGenerated > ago(7d)
+| extend FailedLoginFlag = iff(Result != "success", true, false)
+| project-rename Action = OperationName

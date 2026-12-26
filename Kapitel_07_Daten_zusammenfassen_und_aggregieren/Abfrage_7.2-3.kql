@@ -1,0 +1,8 @@
+// Abfrage 7.2-3: Datenvolumen der letzten 30 Tage je Datentyp mit sum() ermitteln
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Gesamtdatenvolumen pro Datenquelle
+Usage
+| where TimeGenerated > ago(30d)
+| summarize TotalVolumeGB = sum(Quantity) / 1024 by DataType
+| sort by TotalVolumeGB desc

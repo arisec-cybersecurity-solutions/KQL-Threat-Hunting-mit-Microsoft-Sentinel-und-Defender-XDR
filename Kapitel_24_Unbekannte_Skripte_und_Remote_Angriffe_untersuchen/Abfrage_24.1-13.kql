@@ -1,0 +1,10 @@
+// Abfrage 24.1-13: AdditionalFields per todynamic in JSON umwandeln und auslesen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Alle DesktopName-Werte aus AdditionalFields (Prozesse)
+DeviceProcessEvents
+| where isnotempty(AdditionalFields)
+| extend AF = todynamic(AdditionalFields)
+| extend DesktopName = tostring(AF["DesktopName"])
+| where isnotempty(DesktopName)
+| distinct DesktopName

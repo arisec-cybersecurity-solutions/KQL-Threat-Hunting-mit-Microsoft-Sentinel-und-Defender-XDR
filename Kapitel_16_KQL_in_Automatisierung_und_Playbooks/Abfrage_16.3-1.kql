@@ -1,0 +1,8 @@
+// Abfrage 16.3-1: Anmeldungen des Notfallkontos (Break Glass) erkennen
+// Kapitel 16, Abschnitt 16.3: Praxisbeispiel: die Wache am Break-Glass-Konto
+
+// Anmeldungen des Notfallkontos (Break Glass) erkennen
+SigninLogs
+| where UserId == "a7f2f9c9-8b9e-4d55-9a3e-2e24c6fff095"
+| project TimeGenerated, OperationName, Category, ResultType,
+          ResultSignature, ResultDescription, Identity, Location, AlternateSignInName, UserPrincipalName

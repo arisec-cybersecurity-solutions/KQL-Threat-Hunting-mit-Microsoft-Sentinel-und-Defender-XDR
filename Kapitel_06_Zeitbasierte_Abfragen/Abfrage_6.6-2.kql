@@ -1,0 +1,8 @@
+// Abfrage 6.6-2: Mit datetime_add() und datetime_diff() in Kalendereinheiten rechnen
+// Kapitel 6, Abschnitt 6.6: Zeitberechnungen
+
+// Kalendereinheiten: Woche und Monat addieren, Tage zählen
+print
+    NextWeek    = datetime_add("week", 1, datetime(2025-11-10)),
+    NextMonth   = datetime_add("month", 1, datetime(2025-11-10)),
+    DaysBetween = datetime_diff("day", datetime(2025-11-22), datetime(2025-11-10))

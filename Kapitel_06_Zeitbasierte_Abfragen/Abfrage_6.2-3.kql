@@ -1,0 +1,6 @@
+// Abfrage 6.2-3: Anmeldungen des aktuellen Tages mit startofday() und endofday()
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen des aktuellen Tages
+SigninLogs
+| where TimeGenerated between (startofday(now()) .. endofday(now()))

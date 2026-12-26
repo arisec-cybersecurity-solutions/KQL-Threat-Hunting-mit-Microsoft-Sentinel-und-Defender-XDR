@@ -1,0 +1,6 @@
+// Abfrage 6.2-7: Zeitstempel mit format_datetime() als lesbaren Text formatieren
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Zeitstempel als lesbaren Text formatieren
+SigninLogs
+| extend FormattedDate = format_datetime(TimeGenerated, 'yyyy-MM-dd HH:mm:ss')

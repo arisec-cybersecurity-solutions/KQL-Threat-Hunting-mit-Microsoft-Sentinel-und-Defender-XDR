@@ -1,0 +1,6 @@
+// Abfrage 9.6-1: Exakter Vergleich mit ==
+// Kapitel 9, Abschnitt 9.6: Stringvergleiche und -muster
+
+// Exakter Vergleich (Groß-/Kleinschreibung beachten)
+SecurityEvent
+| where TargetAccount == "WIN11\\Administrator"

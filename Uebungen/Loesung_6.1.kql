@@ -1,0 +1,8 @@
+// Übung 6.1: Zu welcher Uhrzeit (UTC) gab es in den letzten drei Tagen die meisten
+// fehlgeschlagenen Anmeldungen?
+
+SigninLogs
+| where TimeGenerated > ago(3d)
+| where ResultType != "0"
+| summarize Fehlversuche = count() by Stunde = hourofday(TimeGenerated)
+| sort by Fehlversuche desc

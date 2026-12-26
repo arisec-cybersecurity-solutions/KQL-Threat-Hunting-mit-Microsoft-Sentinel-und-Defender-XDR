@@ -1,0 +1,9 @@
+// Abfrage 10.7-3: Ein Argument in einer Befehlszeile suchen
+// Kapitel 10, Abschnitt 10.7: Arbeiten mit Arrays
+
+// Enthält die PowerShell-Befehlszeile das Argument -verbose?
+DeviceProcessEvents
+| where FileName =~ "powershell.exe" or FileName =~ "pwsh.exe"
+| extend CommandArgs = split(tolower(ProcessCommandLine), " ")
+| extend VerboseIndex = array_index_of(CommandArgs, "-verbose")
+| where VerboseIndex >= 0

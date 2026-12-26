@@ -1,0 +1,10 @@
+// Abfrage 12.9-1: parse_command_line: PowerShell-Befehlszeilen unter Windows zerlegen
+// Kapitel 12, Abschnitt 12.9: Spezialisierte Parser-Funktionen
+
+// PowerShell-Befehlszeilen in Programm und Argumente zerlegen
+DeviceProcessEvents
+| where FileName =~ "powershell.exe" or FileName =~ "pwsh.exe"
+| where isnotempty(ProcessCommandLine)
+| extend Parsed = parse_command_line(ProcessCommandLine, "windows")
+| project TimeGenerated, DeviceName, FileName, Parsed
+| take 10

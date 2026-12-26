@@ -1,0 +1,22 @@
+// Abfrage 12.5-1: Verschachtelte let-Funktionen: vom Zeitfenster bis zur fehlgeschlagenen Anmeldung
+// Kapitel 12, Abschnitt 12.5: Verschachtelte Funktionen
+
+// Basis: alle SecurityEvents im Zeitfenster
+let GetEvents = (timeRange:timespan) {
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+};
+// Logon-bezogene Events (4624 = erfolgreich, 4625 = fehlgeschlagen)
+let GetLoginEvents = (timeRange:timespan) {
+    GetEvents(timeRange)
+    | where EventID in (4624, 4625)
+};
+// Nur fehlgeschlagene Logons (4625)
+let GetFailedLogins = (timeRange:timespan) {
+    GetLoginEvents(timeRange)
+    | where EventID == 4625
+};
+// Verwendung / Ergebnis
+GetFailedLogins(10d)
+| summarize FailedLoginCount = count() by Account
+| top 10 by FailedLoginCount desc

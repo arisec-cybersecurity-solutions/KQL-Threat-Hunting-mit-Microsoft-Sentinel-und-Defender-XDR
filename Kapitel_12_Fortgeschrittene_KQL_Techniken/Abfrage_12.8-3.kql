@@ -1,0 +1,15 @@
+// Abfrage 12.8-3: evaluate ipv4_lookup(): Remote-IPs gegen definierte Netzbereiche abgleichen
+// Kapitel 12, Abschnitt 12.8: Plug-in-Funktionen
+
+// Remote-IPs (10 Tage) internen und öffentlichen Netzen zuordnen
+let IPRanges = datatable(
+    network: string,
+    network_group: string
+) [
+    "10.0.0.0/24", "Internal",
+    "20.0.0.0/8", "public"
+];
+DeviceNetworkEvents
+| where TimeGenerated > ago(10d)
+| evaluate ipv4_lookup(IPRanges, RemoteIP, network)
+| summarize loginCount = count() by network_group

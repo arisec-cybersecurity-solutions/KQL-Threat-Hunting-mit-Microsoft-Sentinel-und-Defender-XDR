@@ -1,0 +1,6 @@
+// Abfrage 4.8-1: Alle Anmeldungen des aktuellen Tages
+// Kapitel 4, Abschnitt 4.8: Arbeiten mit datetime und timespan
+
+// Alle Anmeldungen des aktuellen Tages
+SigninLogs
+| where TimeGenerated between (startofday(now()) .. endofday(now()))

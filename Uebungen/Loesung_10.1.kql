@@ -1,0 +1,11 @@
+// Übung 10.1: Zerlege AuthenticationDetails und zähle, welche Anmeldemethoden in den letzten
+// sieben Tagen wie oft erfolgreich waren.
+
+SigninLogs
+| where TimeGenerated > ago(7d)
+| mv-expand Schritt = parse_json(AuthenticationDetails)
+| extend Methode = tostring(Schritt.authenticationMethod),
+         Erfolgreich = tobool(Schritt.succeeded)
+| where Erfolgreich
+| summarize Anzahl = count() by Methode
+| sort by Anzahl desc

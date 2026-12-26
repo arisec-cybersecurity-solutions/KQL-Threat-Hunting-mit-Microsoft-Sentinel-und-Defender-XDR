@@ -1,0 +1,14 @@
+// Abfrage 8.3-4: Optimierter Join mit frühem Filter, project und Strategie-Hinweis
+// Kapitel 8, Abschnitt 8.3: Verbindungstypen (JoinType)
+
+// Optimierter Join mit Broadcast-Strategie
+IdentityInfo
+| where TimeGenerated > ago(30d)
+| summarize arg_max(TimeGenerated, *) by AccountUpn
+| project AccountUpn, Department, JobTitle, Country
+| join kind=inner hint.strategy=broadcast ( // Broadcast-Strategie für die kleine linke Tabelle
+    SigninLogs
+    | where TimeGenerated > ago(30d)
+    | where ResultType != "0" // Nur fehlgeschlagene Anmeldungen
+    | project SigninTime = TimeGenerated, UserPrincipalName, ResultType, Location
+) on $left.AccountUpn == $right.UserPrincipalName

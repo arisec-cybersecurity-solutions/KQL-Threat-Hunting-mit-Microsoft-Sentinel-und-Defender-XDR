@@ -1,0 +1,13 @@
+// Abfrage 11.2-1: Zeitdiagramm mit Titel und Achsenbeschriftungen
+// Kapitel 11, Abschnitt 11.2: Anpassen von Visualisierungen
+
+// Hinzufügen von Titel und Achsenbeschriftungen
+SigninLogs
+| where TimeGenerated > ago(10d)
+| where ResultType != "0"
+| summarize FailedLogins = count() by bin(TimeGenerated, 1h)
+| render timechart with (
+    title = "Fehlgeschlagene Anmeldungen pro Stunde",
+    xtitle = "Zeit",
+    ytitle = "Anzahl der fehlgeschlagenen Anmeldungen"
+)

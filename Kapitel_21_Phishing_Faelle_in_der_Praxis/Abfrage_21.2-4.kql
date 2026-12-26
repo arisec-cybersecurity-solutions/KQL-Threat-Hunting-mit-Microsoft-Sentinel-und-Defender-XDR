@@ -1,0 +1,5 @@
+// Abfrage 21.2-4: Phishing-Simulation 1 – Baseline Credential Harvest: Kombinierte Suche mit Search (Absender + malicious URL)
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Absenderadresse und Phishing-URL in einer Suche kombinieren
+search "arisec2025@gmail.com" or "https://www.attemplate.com"

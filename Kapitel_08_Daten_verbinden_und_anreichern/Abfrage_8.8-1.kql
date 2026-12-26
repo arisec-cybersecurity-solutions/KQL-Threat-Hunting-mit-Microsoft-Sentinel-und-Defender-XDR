@@ -1,0 +1,11 @@
+// Abfrage 8.8-1: Anmeldeereignisse per lookup anreichern
+// Kapitel 8, Abschnitt 8.8: lookup für Referenzdaten
+
+// Anreicherung von Anmeldeereignissen mit Benutzerinformationen
+SigninLogs
+| where TimeGenerated > ago(1d)
+| lookup (
+    IdentityInfo
+    | where TimeGenerated > ago(7d)
+    | summarize arg_max(TimeGenerated, *) by AccountUpn
+) on $left.UserPrincipalName == $right.AccountUpn

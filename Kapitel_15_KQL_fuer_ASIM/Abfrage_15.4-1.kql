@@ -1,0 +1,12 @@
+// Abfrage 15.4-1: Verdächtige ausgehende Verbindungen auf Remote-Zugriffs-Ports finden
+// Kapitel 15, Abschnitt 15.4: Vorteile der Verwendung von ASIM mit KQL
+
+// Quellenunabhängige Abfrage für verdächtige ausgehende Verbindungen
+_Im_NetworkSession
+| where TimeGenerated > ago(1d)
+| where EventType in ("NetworkSession", "EndpointNetworkSession")
+| where EventResult == "Success"
+| where not(ipv4_is_private(DstIpAddr)) // Nur öffentliche IPv4-Ziele
+| where DstPortNumber in (22, 23, 3389, 5985, 5986) // Remote-Zugriffs-Ports
+| summarize ConnectionCount = count() by SrcIpAddr, SrcHostname, DstIpAddr, DstPortNumber
+| where ConnectionCount > 10

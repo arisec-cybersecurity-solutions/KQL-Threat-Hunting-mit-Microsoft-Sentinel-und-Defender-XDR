@@ -1,0 +1,8 @@
+// Abfrage 9.4-1: Eine lesbare Ereignisbeschreibung zusammensetzen
+// Kapitel 9, Abschnitt 9.4: Zeichenketten verbinden
+
+// Erstellen einer benutzerdefinierten Ereignisbeschreibung
+SecurityEvent
+| where EventID == 4625 // Fehlgeschlagene Anmeldung
+| extend EventDescription = strcat("Failed login for account ", Account, " on computer ", Computer, " at ",TimeGenerated)
+| project TimeGenerated, EventDescription

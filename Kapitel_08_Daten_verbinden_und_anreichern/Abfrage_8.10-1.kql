@@ -1,0 +1,19 @@
+// Abfrage 8.10-1: Anmeldungen und Prozessstarts im 5-Minuten-Fenster korrelieren
+// Kapitel 8, Abschnitt 8.10: Fortgeschrittene Join-Techniken
+
+// Korrelation von Anmeldungen und Prozesserstellungen innerhalb eines 5-Minuten-Fensters
+let logons = SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4624 // Erfolgreiche Anmeldung
+| project LogonTime = TimeGenerated, Computer, Account, LogonType, IpAddress;
+let processes = SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4688 // Prozesserstellung
+| project ProcessTime = TimeGenerated, Computer, Account, Process, CommandLine;
+logons
+| join kind=inner (
+    processes
+) on Computer, Account
+| where ProcessTime >= LogonTime and ProcessTime <= datetime_add('minute', 5, LogonTime)
+| project LogonTime, ProcessTime, Computer, Account, LogonType, IpAddress, Process, CommandLine
+| order by LogonTime desc

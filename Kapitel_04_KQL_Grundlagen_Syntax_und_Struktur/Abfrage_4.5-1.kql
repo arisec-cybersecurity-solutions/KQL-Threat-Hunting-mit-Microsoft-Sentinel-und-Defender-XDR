@@ -1,0 +1,10 @@
+// Abfrage 4.5-1: Fehlgeschlagene Anmeldungen je Benutzer und Standort zählen
+// Kapitel 4, Abschnitt 4.5: Pipe-Operator und Abfragestruktur
+
+// Fehlanmeldungen der letzten 7 Tage je Benutzer und Standort
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType != 0
+| summarize Failed_Login = count() by Identity, Location
+| where Failed_Login > 1
+| sort by Failed_Login

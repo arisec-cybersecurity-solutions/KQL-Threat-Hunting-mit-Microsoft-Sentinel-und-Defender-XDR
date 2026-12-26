@@ -1,0 +1,25 @@
+// Abfrage 8.3-2: Bausteine AllUsers und MfaUsers für die Join-Übungen
+// Kapitel 8, Abschnitt 8.3: Verbindungstypen (JoinType)
+
+let AllUsers = IdentityInfo
+| where TimeGenerated > ago(14d)
+| summarize arg_max(TimeGenerated, *) by AccountUpn // Im Defender-Portal heißt die Spalte AccountUpn, in Log Analytics AccountUPN.
+| where IsAccountEnabled == true
+| project UPN = tolower(AccountUpn), Department;
+let MfaUsers = SigninLogs
+| where TimeGenerated > ago(30d) and ResultType == "0"
+| where AuthenticationRequirement
+== "multiFactorAuthentication"
+| summarize LastMfaSignIn = max(TimeGenerated)
+by UPN = tolower(UserPrincipalName);
+AllUsers
+// Zum Üben jeweils eine Zeile aktivieren (führende // löschen):
+// | join kind=inner MfaUsers on UPN       // mit MFA
+// | join kind=leftouter MfaUsers on UPN   // alle + MFA-Status
+// | join kind=leftanti MfaUsers on UPN    // ohne MFA
+// | join kind=leftsemi MfaUsers on UPN    // mit MFA, nur links
+// | join kind=rightouter MfaUsers on UPN  // alle MFA-Konten
+// | join kind=rightanti MfaUsers on UPN   // unbekannte Konten
+// | join kind=fullouter MfaUsers on UPN   // alle Konten
+// | join MfaUsers on UPN                  
+

@@ -1,0 +1,6 @@
+// Abfrage 21.2-7: Phishing-Simulation 1 – Baseline Credential Harvest: Host Incident relevante Columns
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Netzwerkereignisse mit Bezug zur Phishing-URL
+DeviceNetworkEvents
+| where InitiatingProcessCommandLine contains "https://www.attemplate.com/" or  RemoteUrl contains "https://www.attemplate.com/"

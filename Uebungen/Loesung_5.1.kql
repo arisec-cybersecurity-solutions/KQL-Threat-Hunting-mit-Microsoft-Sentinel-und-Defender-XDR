@@ -1,0 +1,8 @@
+// Übung 5.1: Welche Programme wurden in den letzten sieben Tagen aus einem Downloads-Ordner
+// gestartet? Zeige jeden Dateinamen mit Ordner nur einmal, alphabetisch sortiert.
+
+DeviceProcessEvents
+| where TimeGenerated > ago(7d)
+| where FolderPath has "Downloads"
+| distinct FileName, FolderPath
+| sort by FileName asc

@@ -1,0 +1,9 @@
+// Abfrage 7.2-5: Durchschnittliche Fehlanmeldungen pro Tag mit zweistufigem summarize und avg()
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Durchschnittliche Anzahl fehlgeschlagener Anmeldungen pro Tag
+SecurityEvent
+| where TimeGenerated > ago(30d)
+| where EventID == 4625
+| summarize FailedLoginsPerDay = count() by bin(TimeGenerated, 1d)
+| summarize AvgDailyFailedLogins = avg(FailedLoginsPerDay)

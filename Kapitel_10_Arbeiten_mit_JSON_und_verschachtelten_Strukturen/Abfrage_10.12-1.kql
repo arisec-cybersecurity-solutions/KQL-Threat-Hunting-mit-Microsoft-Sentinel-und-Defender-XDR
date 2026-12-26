@@ -1,0 +1,8 @@
+// Abfrage 10.12-1: bag_keys() – welche Felder in LocationDetails stecken
+// Kapitel 10, Abschnitt 10.12: Schlüssel ermitteln mit bag_keys()
+
+// Ermitteln der verfügbaren Eigenschaften in einem JSON-Objekt
+SigninLogs
+| take 1
+| extend LocationKeys = bag_keys(LocationDetails)
+| project LocationKeys

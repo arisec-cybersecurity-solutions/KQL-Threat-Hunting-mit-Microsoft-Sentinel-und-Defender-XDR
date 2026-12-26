@@ -1,0 +1,7 @@
+// Abfrage 6.6-1: Dauer zwischen zwei Zeitpunkten berechnen
+// Kapitel 6, Abschnitt 6.6: Zeitberechnungen
+
+// Dauer zwischen zwei Zeitpunkten berechnen
+let startTime = datetime(2025-11-10);
+let endTime = datetime(2025-11-22);
+print Duration = endTime - startTime

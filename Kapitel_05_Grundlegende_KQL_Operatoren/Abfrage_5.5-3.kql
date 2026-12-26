@@ -1,0 +1,6 @@
+// Abfrage 5.5-3: Stichprobe von zehn beliebigen Zeilen mit take
+// Kapitel 5, Abschnitt 5.5: Sortieren und begrenzen mit sort by, take, top und distinct
+
+// Zehn beliebige Zeilen aus SigninLogs ansehen
+SigninLogs
+| take 10

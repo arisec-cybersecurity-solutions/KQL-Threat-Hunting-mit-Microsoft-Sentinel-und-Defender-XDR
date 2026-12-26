@@ -1,0 +1,6 @@
+// Abfrage 6.2-6: Anmeldungen des aktuellen Jahres mit startofyear() und endofyear()
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen des aktuellen Jahres
+SigninLogs
+| where TimeGenerated between (startofyear(now()) .. endofyear(now()))

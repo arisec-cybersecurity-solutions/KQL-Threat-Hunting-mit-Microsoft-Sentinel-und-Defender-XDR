@@ -1,0 +1,9 @@
+// Abfrage 7.2-4: Gesamtdauer der Anmeldevorgänge je Benutzer mit sum() berechnen
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Gesamtdauer der Anmeldevorgänge pro Benutzer
+SigninLogs
+| where TimeGenerated > ago(7d)
+| extend SessionDurationMinutes = DurationMs / 1000.0 / 60
+| summarize TotalSessionMinutes = sum(SessionDurationMinutes) by UserPrincipalName
+| sort by TotalSessionMinutes desc

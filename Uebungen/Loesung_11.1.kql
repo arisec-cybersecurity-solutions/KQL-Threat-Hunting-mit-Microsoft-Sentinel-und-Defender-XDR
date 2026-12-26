@@ -1,0 +1,8 @@
+// Übung 11.1: Passe eine Abfrage aus 11.4.2 so an, dass sie die Anmeldungen der letzten 14
+// Tage pro Tag als Zeitdiagramm zeigt – getrennt nach Erfolg und Fehlschlag.
+
+SigninLogs
+| where TimeGenerated > ago(14d)
+| extend Ergebnis = iff(ResultType == "0", "Erfolg", "Fehlschlag")
+| summarize Anzahl = count() by bin(TimeGenerated, 1d), Ergebnis
+| render timechart

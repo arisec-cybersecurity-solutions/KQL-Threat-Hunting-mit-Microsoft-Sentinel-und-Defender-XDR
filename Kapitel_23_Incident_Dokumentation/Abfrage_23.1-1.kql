@@ -1,0 +1,367 @@
+// Abfrage 23.1-1: Alle Queries für ID 144: Ransomware
+// Kapitel 23, Abschnitt 23.1: Dokumentation der simulierten Ransomware-, Shellcode- und Exploit-Aktivitäten
+
+// Host: WIN11.ARI-LAB01.DE
+// Incident Zeitbeginn: Jul 13, 2026 10:12:13 PM -- 22:12
+//---------------------------------------------------------------------------------
+// Prozesse:
+//            "PowerShell_ISE.exe"
+//             "Notepad.exe" /SESSION:Q8wHTVi0IUiYzuhXOwwgGgFOQwA6AFwAVQBzAGUAcgBzAFwAYQBkAG0AaQBuAFwARABvAGMAdQBtAGUAbgB0AHMAXABXAGkAbgBkAG8AdwBzAFAAbwB3AGUAcgBTAGgAZQBsAGwAXABNAGkAYwByAG8AcwBvAGYAdAAuAFAAbwB3AGUAcgBTAGgAZQBsAGwASQBTAEUAXwBwAHIAbwBmAGkAbABlAC4AcABzADEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEUAAGwMwAA7wEAAEADAAAAAAAA
+//              schtasks.exe /Change /TN "\Microsoft\Windows\SystemRestore\SR" /enable
+//              "cmd.exe" /c vssadmin.exe delete shadows /all /quiet
+//-----------------------------------------------------------------------------------------
+// Files: T1218-2.dll, T1559.002.md, DDE_Document.docx, injectview.exe, calculator.docx, Microsoft.PowerShellISE_profile.ps1, Out-Minidump.ps1, InjectContext.exe,
+//        start-hollow.ps1, Get-Keystrokes.ps1, listplanting.exe, phant0m.exe
+
+// Suche nach den ausgelösten Alerts
+AlertInfo
+| where TimeGenerated > ago(3h)
+| project
+    TimeGenerated,
+    Title,
+    Severity,
+    Category,
+    DetectionSource,
+    ServiceSource,
+    AttackTechniques
+| order by TimeGenerated desc
+
+// Alerts nach Schlüsselbegriffen filtern "ransomware","malware","shellcode","exploit","suspicious","encryption"
+AlertInfo
+| where TimeGenerated > ago(48h)
+| where Title has_any (
+    "ransomware",
+    "malware",
+    "shellcode",
+    "exploit",
+    "suspicious",
+    "encryption"
+)
+| project
+    TimeGenerated,
+    AlertId,
+    Title,
+    Severity,
+    Category,
+    DetectionSource,
+    ServiceSource,
+    AttackTechniques
+| order by TimeGenerated desc
+
+//Alert mit den betroffenen Entitäten verbinden
+let RelevantAlerts =
+    AlertInfo
+    | where Timestamp > ago(24h)
+    | where Title has_any (
+        "ransomware",
+        "malware",
+        "shellcode",
+        "exploit",
+        "suspicious",
+        "encryption"
+    )
+    | project
+        AlertId,
+        AlertTimestamp = Timestamp,
+        AlertTitle = Title,
+        Severity,
+        Category,
+        DetectionSource,
+        ServiceSource,
+        AttackTechniques;
+RelevantAlerts
+| join kind=leftouter (
+    AlertEvidence
+    | project
+        AlertId,
+        EvidenceTimestamp = Timestamp,
+        EntityType,
+        EvidenceRole,
+        DeviceName,
+        FileName,
+        SHA1,
+        SHA256,
+        FolderPath,
+        AccountUpn,
+        RemoteUrl,
+        RemoteIP
+) on AlertId
+| project
+    AlertTimestamp,
+    AlertId,
+    AlertTitle,
+    Severity,
+    Category,
+    DetectionSource,
+    ServiceSource,
+    AttackTechniques,
+    EvidenceTimestamp,
+    EntityType,
+    EvidenceRole,
+    DeviceName,
+    FileName,
+    FolderPath,
+    SHA1,
+    SHA256,
+    AccountUpn,
+    RemoteUrl,
+    RemoteIP
+| order by AlertTimestamp desc
+
+//Alert mit den betroffenen Entitäten verbinden & Betroffene Dateien, Hashwerte und Kategorie auflisten
+let RelevantAlerts =
+    AlertInfo
+    | where Timestamp > ago(48h)
+    | project
+        AlertId,
+        AlertTimestamp = Timestamp,
+        AlertTitle = Title,
+        Severity,
+        Category,
+        DetectionSource,
+        ServiceSource,
+        AttackTechniques;
+RelevantAlerts
+| join kind=leftouter (
+    AlertEvidence
+    | project
+        AlertId,
+        EvidenceTimestamp = Timestamp,
+        EntityType,
+        EvidenceRole,
+        DeviceName,
+        FileName,
+        SHA1,
+        SHA256,
+        FolderPath,
+        AccountUpn,
+        RemoteUrl,
+        RemoteIP
+) on AlertId
+| project
+    AlertTimestamp,
+    AlertId,
+    AlertTitle,
+    Severity,
+    Category,
+    DetectionSource,
+    ServiceSource,
+    AttackTechniques,
+    EvidenceTimestamp,
+    EntityType,
+    EvidenceRole,
+    DeviceName,
+    FileName,
+    FolderPath,
+    SHA1,
+    SHA256,
+    AccountUpn,
+    RemoteUrl,
+    RemoteIP
+| where FileName != ""
+| summarize by FileName, EntityType, SHA256, Category
+
+//Host-Untersuchung: Angriffshistorie mit KQL und Log-Beweisen rekonstruieren
+let AffectedDevices = "win11.ari-lab01.de";
+let FirstAlertActivity = datetime(2026-07-13 20:33:24);
+let InvestigationStart = FirstAlertActivity - 30m;
+let InvestigationEnd = FirstAlertActivity + 4h;
+let FilesOfInterest = dynamic([
+    "InjectView.exe",
+    "InjectContext.exe",
+    "schtasks.exe",
+    "listPlanting.exe",
+    "Out-Minidump.ps1",
+    "Get-Keystrokes.ps1",
+    "Start-Hollow.ps1",
+    "Calculator.docx",
+    "phant0m.exe",
+    "DDE_Document.docx",
+    "T1559.002.md",
+    "T1218-2.dll",
+    "cmd.exe",
+    "powershell_ise.exe",
+    "Notepad.exe",
+    "Microsoft.PowerShellISE_profile.ps1"
+]);
+union withsource=SourceTable
+    DeviceProcessEvents,
+    DeviceFileEvents,
+    DeviceNetworkEvents,
+    DeviceEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName == AffectedDevices
+| where FileName in~ (FilesOfInterest)
+    or InitiatingProcessFileName in~ (FilesOfInterest)
+| project
+    Timestamp,
+    SourceTable,
+    DeviceId,
+    DeviceName,
+    ActionType,
+    FileName,
+    FolderPath,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessParentFileName,
+    RemoteUrl,
+    RemoteIP,
+    RemotePort,
+    SHA1,
+    SHA256
+| order by Timestamp asc
+| distinct ProcessCommandLine
+
+// Host-Untersuchung YOUR_FILES
+search "YOUR_FILES"
+| project FileName, FolderPath, AccountName, AccountDomain, ProcessCommandLine, ActionType, InitiatingProcessCommandLine, InitiatingProcessParentFileName
+
+// Angriffshistorie automatisch in Phasen einteilen
+let AffectedDeviceId =
+    "62bb5d6d883212448ec392158b82fb3178ef7406";
+let InvestigationStart = datetime(2026-07-13 20:00:00);
+let InvestigationEnd = datetime(2026-07-14 02:00:00);
+union withsource=SourceTable
+    DeviceProcessEvents,
+    DeviceFileEvents,
+    DeviceNetworkEvents,
+    DeviceEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceId == AffectedDeviceId
+| extend AttackPhase = case(
+    ActionType == "AntivirusDetection",
+        "Defender-Erkennung",
+    ProcessCommandLine contains "delete shadows",
+        "Beeinträchtigung der Wiederherstellung",
+    ProcessCommandLine contains "takeown.exe",
+        "Vorbereitung des Dateizugriffs",
+    ProcessCommandLine contains "YOUR_FILES",
+        "Mögliche Ransom-Note-Aktivität",
+    FileName in~ (
+        "InjectView.exe",
+        "InjectContext.exe",
+        "Start-Hollow.ps1",
+        "listPlanting.exe"
+    ),
+        "Process Injection / Execution",
+    FileName in~ (
+        "Out-Minidump.ps1",
+        "Get-Keystrokes.ps1"
+    ),
+        "Credential- oder Input-Zugriff",
+    FileName in~ (
+        "T1218-2.dll",
+        "Calculator.docx",
+        "DDE_Document.docx"
+    ),
+        "Payload oder Dokumentaktivität",
+    FileName =~ "Microsoft.PowerShellISE_profile.ps1",
+        "Mögliche Persistenz",
+    "Weitere Aktivität"
+)
+| project
+    Timestamp,
+    AttackPhase,
+    SourceTable,
+    ActionType,
+    FileName,
+    FolderPath,
+    ProcessCommandLine,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    RemoteUrl,
+    RemoteIP,
+    SHA1,
+    SHA256
+| order by Timestamp asc
+
+// Tatsächliche Verschlüsselung suchen
+let AffectedDeviceId =
+    "62bb5d6d883212448ec392158b82fb3178ef7406";
+let InvestigationStart = datetime(2026-07-13 20:30:00);
+let InvestigationEnd = datetime(2026-07-13 23:30:00);
+DeviceFileEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceId == AffectedDeviceId
+| summarize
+    FileOperations = count(),
+    UniqueFiles = dcount(FileName),
+    ActionTypes = make_set(ActionType, 10),
+    FileExamples = make_set(FileName, 15),
+    FolderExamples = make_set(FolderPath, 10)
+    by
+        bin(Timestamp, 1m),
+        InitiatingProcessFileName,
+        InitiatingProcessCommandLine
+| order by FileOperations desc
+
+// Tatsächliche Verschlüsselung suchen - FolderPath \OfficeFiles\
+let AffectedDeviceId =
+    "62bb5d6d883212448ec392158b82fb3178ef7406";
+DeviceFileEvents
+| where Timestamp between (
+    datetime(2026-07-13 20:30:00) ..
+    datetime(2026-07-13 23:30:00)
+)
+| where DeviceId == AffectedDeviceId
+| where FolderPath startswith @"E:\OfficeFiles\"
+| project
+    Timestamp,
+    ActionType,
+    FileName,
+    FolderPath,
+    PreviousFileName,
+    PreviousFolderPath,
+    FileSize,
+    SHA1,
+    SHA256,
+    InitiatingProcessAccountUpn,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
+| order by Timestamp asc
+
+// Prüfung der Netzwerkkommunikation
+let AffectedDeviceId =
+    "62bb5d6d883212448ec392158b82fb3178ef7406";
+let InvestigationStart = datetime(2026-07-13 20:00:00);
+let InvestigationEnd = datetime(2026-07-14 02:00:00);
+DeviceNetworkEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceId == AffectedDeviceId
+| project
+    Timestamp,
+    DeviceName,
+    ActionType,
+    RemoteUrl,
+    RemoteIP,
+    RemotePort,
+    Protocol,
+    InitiatingProcessAccountUpn,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessParentFileName
+| order by Timestamp asc
+
+//Weitere Geräte mit denselben Indikatoren suchen
+let SuspiciousSHA1 = dynamic([
+    "af034492ee081f65675ab4e7d7a13704430d8b65",
+    "ed0af5e17547ff6a4c37eba9dc9f8da9b399a1e8",
+    "98ce4b2abcb6980c95a7452b94ef05dd3a37af07",
+    "8177d87915be6d9bc49c17cd42fd168f58676023",
+    "38d873cb511cb38c9e308ff073437291ca98a9ac"
+]);
+union
+    DeviceFileEvents,
+    DeviceProcessEvents,
+    DeviceEvents
+| where Timestamp > ago(7d)
+| where SHA1 in (SuspiciousSHA1)
+| summarize
+    FirstSeen = min(Timestamp),
+    LastSeen = max(Timestamp),
+    EventCount = count(),
+    FileNames = make_set(FileName, 20),
+    ActionTypes = make_set(ActionType, 20)
+    by DeviceId, DeviceName
+| order by FirstSeen asc

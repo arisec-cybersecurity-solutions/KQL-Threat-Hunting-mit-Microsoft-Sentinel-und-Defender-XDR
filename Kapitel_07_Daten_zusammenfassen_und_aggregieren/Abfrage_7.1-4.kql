@@ -1,0 +1,11 @@
+// Abfrage 7.1-4: Mehrere benannte Aggregationen pro Benutzer (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.1: Der summarize-Operator
+
+// Anmeldungen je Benutzer (7 Tage): gesamt, Erfolge, Fehler
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize
+TotalSignins = count(),
+SuccessfulSignins = countif(ResultType == 0),
+FailedSignins = countif(ResultType != 0)
+by UserPrincipalName

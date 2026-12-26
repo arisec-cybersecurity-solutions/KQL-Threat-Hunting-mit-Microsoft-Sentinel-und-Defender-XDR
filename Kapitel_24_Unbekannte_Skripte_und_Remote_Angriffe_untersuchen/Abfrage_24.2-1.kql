@@ -1,0 +1,7 @@
+// Abfrage 24.2-1: Remote-Angriffe – Netzwerkaktivitäten
+// Kapitel 24, Abschnitt 24.2: Cyberangriffe über VMs und Remote-Zugänge
+
+//Netzwerkaktivitäten
+DeviceNetworkEvents
+| where DeviceName contains "win11"
+| project TimeGenerated, ActionType, InitiatingProcessAccountName, InitiatingProcessCommandLine, LocalIP, LocalIPType, Protocol, RemoteIP, RemoteIPType, RemotePort, RemoteUrl

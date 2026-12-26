@@ -1,0 +1,6 @@
+// Abfrage 24.1-7: Spalten der Tabelle DeviceFileEvents mit getschema ermitteln
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Spalten und Datentypen der Tabelle DeviceFileEvents anzeigen
+DeviceFileEvents
+| getschema

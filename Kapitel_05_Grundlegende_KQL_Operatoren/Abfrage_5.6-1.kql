@@ -1,0 +1,8 @@
+// Abfrage 5.6-1: Filter | project – Audit-Einträge mit project auf vier Spalten reduzieren
+// Kapitel 5, Abschnitt 5.6: Spaltenauswahl mit project
+
+// Audit-Einträge der letzten 7 Tage auf vier Spalten reduzieren
+AuditLogs
+| where TimeGenerated > ago(7d)
+| extend FailedLoginFlag = iff(Result != "success", true, false)
+| project TimeGenerated, FailedLoginFlag, InitiatedBy, ActivityDisplayName

@@ -1,0 +1,6 @@
+// Abfrage 15.6-2: Aufruf des gespeicherten ASIM-Parsers über den Funktionsnamen
+// Kapitel 15, Abschnitt 15.6: Erstellen eigener ASIM-Parser
+
+// Netzwerkereignisse (1 Tag) über den gespeicherten Parser
+NetworkSession_DeviceNetworkEvents
+| where EventStartTime > ago(1d)

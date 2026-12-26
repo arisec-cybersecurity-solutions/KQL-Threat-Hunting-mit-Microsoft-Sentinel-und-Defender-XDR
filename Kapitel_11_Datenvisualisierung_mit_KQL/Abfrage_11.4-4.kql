@@ -1,0 +1,19 @@
+// Abfrage 11.4-4: Benutzeraktivitäten nach Stunde und Wochentag
+// Kapitel 11, Abschnitt 11.4: Visualisierung in Microsoft-Sentinel-Workbooks
+
+// Benutzeraktivitäten nach Stunde und Wochentag
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where ResultType == "0"  // Erfolgreiche Anmeldungen
+| extend
+    Hour = hourofday(TimeGenerated),
+    Weekday = toint(dayofweek(TimeGenerated) / 1d)  // 0 = Sonntag … 6 = Samstag
+| summarize LoginCount = count() by Hour, Weekday
+| sort by Hour asc
+| render columnchart with (
+    title = "Benutzeraktivitätsmuster",
+    kind = stacked,
+    xcolumn = Hour,
+    ycolumns = LoginCount,
+    series = Weekday
+)

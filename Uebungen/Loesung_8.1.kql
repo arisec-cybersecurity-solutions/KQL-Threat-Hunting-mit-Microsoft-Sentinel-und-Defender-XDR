@@ -1,0 +1,17 @@
+// Übung 8.1: Bei welchen Konten folgte auf mindestens fünf Fehlversuche innerhalb einer
+// Stunde eine erfolgreiche Anmeldung von derselben IP-Adresse?
+
+let Fehler = SigninLogs
+    | where TimeGenerated > ago(10d)
+    | where ResultType != "0"
+    | project FehlerZeit = TimeGenerated, UserPrincipalName, IPAddress;
+let Erfolg = SigninLogs
+    | where TimeGenerated > ago(10d)
+    | where ResultType == "0"
+    | project ErfolgZeit = TimeGenerated, UserPrincipalName, IPAddress;
+Erfolg
+| join kind=inner Fehler on UserPrincipalName, IPAddress
+| where FehlerZeit between ((ErfolgZeit - 1h) .. ErfolgZeit)
+| summarize Fehlversuche = count() by UserPrincipalName, IPAddress, ErfolgZeit
+| where Fehlversuche >= 5
+| summarize arg_min(ErfolgZeit, Fehlversuche) by UserPrincipalName, IPAddress

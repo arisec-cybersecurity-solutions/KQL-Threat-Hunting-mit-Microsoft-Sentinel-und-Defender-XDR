@@ -1,0 +1,6 @@
+// Abfrage 13.1-1: Gespeicherte Funktion ohne Parameter aufrufen
+// Kapitel 13, Abschnitt 13.1: So rufst du eine gespeicherte Funktion auf
+
+_ASim_AuditEvent
+| where TimeGenerated > ago(1d)
+| take 10

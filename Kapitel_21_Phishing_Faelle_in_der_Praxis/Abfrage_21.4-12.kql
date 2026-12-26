@@ -1,0 +1,39 @@
+// Abfrage 21.4-12: Phishing-Simulation 2 – Defender-Alerts mit Schweregrad, Kategorie und Erkennungsquelle anreichern
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Defender-Alerts mit Schweregrad, Kategorie und Erkennungsquelle
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+AlertEvidence
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| join kind=leftouter (
+    AlertInfo
+    | project
+        AlertId,
+        AlertTitle = Title,
+        Severity,
+        Category,
+        DetectionSource,
+        ServiceSource
+) on AlertId
+| project
+    Timestamp,
+    AlertId,
+    AlertTitle,
+    Severity,
+    Category,
+    DetectionSource,
+    ServiceSource,
+    EntityType,
+    EvidenceRole,
+    DeviceName,
+    AccountUpn,
+    FileName,
+    SHA1,
+    SHA256,
+    RemoteUrl,
+    RemoteIP
+| order by Timestamp asc

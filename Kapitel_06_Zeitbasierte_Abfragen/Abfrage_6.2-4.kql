@@ -1,0 +1,6 @@
+// Abfrage 6.2-4: Anmeldungen der aktuellen Woche mit startofweek() und endofweek()
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen der aktuellen Woche
+SigninLogs
+| where TimeGenerated between (startofweek(now()) .. endofweek(now()))

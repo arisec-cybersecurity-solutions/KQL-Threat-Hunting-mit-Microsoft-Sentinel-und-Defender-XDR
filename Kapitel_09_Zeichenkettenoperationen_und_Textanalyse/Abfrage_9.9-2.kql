@@ -1,0 +1,8 @@
+// Abfrage 9.9-2: Benutzername und Domäne in einem Schritt trennen
+// Kapitel 9, Abschnitt 9.9: Extrahieren mit regulären Ausdrücken
+
+// Extrahieren von Benutzername und Domäne aus einem UPN
+SigninLogs
+| extend Username = extract(@"^([^@]+)@(.+)$", 1, UserPrincipalName),
+         Domain   = extract(@"^([^@]+)@(.+)$", 2, UserPrincipalName)
+| project UserPrincipalName, Username, Domain

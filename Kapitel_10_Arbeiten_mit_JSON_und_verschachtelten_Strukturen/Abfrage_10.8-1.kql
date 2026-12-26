@@ -1,0 +1,14 @@
+// Abfrage 10.8-1: Verschachtelte Eigenschaften mit mv-expand in einzelne Zeilen auflösen
+// Kapitel 10, Abschnitt 10.8: Kombinieren von mv-expand mit anderen Operatoren
+
+// Geänderte Eigenschaften (Audit, 30 Tage) je Zeile auflösen
+AuditLogs
+| where TimeGenerated > ago(30d)
+| mv-expand TargetResource = TargetResources
+| extend ModifiedProps = TargetResource.modifiedProperties
+| mv-expand Prop = ModifiedProps
+| extend TargetName   = tostring(TargetResource.displayName),
+         PropertyName = tostring(Prop.displayName),
+         NewValue     = tostring(Prop.newValue)
+| project TimeGenerated, OperationName, TargetName,
+          PropertyName, NewValue

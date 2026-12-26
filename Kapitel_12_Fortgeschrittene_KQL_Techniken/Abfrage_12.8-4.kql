@@ -1,0 +1,22 @@
+// Abfrage 12.8-4: evaluate ipv4_lookup(): Verbindungen samt nicht zugeordneter Adressen nach Netzbereich zählen
+// Kapitel 12, Abschnitt 12.8: Plug-in-Funktionen
+
+// Netzwerkverbindungen (7 Tage) Netzbereichen zuordnen – auch ohne Treffer
+let IPRanges = datatable(
+    network: string,
+    network_group: string
+) [
+    "10.0.0.0/8",      "Intern",
+    "172.16.0.0/12",   "Intern",
+    "192.168.0.0/16",  "Intern",
+    "20.20.32.0/19",   "Microsoft Entra ID",
+    "20.190.128.0/18", "Microsoft Entra ID",
+    "20.231.128.0/19", "Microsoft Entra ID",
+    "40.126.0.0/18",   "Microsoft Entra ID"
+];
+DeviceNetworkEvents
+| where TimeGenerated > ago(7d)
+| evaluate ipv4_lookup(IPRanges, RemoteIP, network, return_unmatched = true)
+| extend network_group = iff(isempty(network_group), "Nicht zugeordnet", network_group)
+| summarize Connections = count() by network_group
+| sort by Connections desc

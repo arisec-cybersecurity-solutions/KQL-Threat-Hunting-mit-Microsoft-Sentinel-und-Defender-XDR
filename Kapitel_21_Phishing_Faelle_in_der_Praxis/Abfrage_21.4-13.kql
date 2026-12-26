@@ -1,0 +1,28 @@
+// Abfrage 21.4-13: Phishing-Simulation 2 – Nicht interaktive Benutzeranmeldungen untersuchen
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Nicht interaktive Anmeldungen mit MFA- und Standortdetails
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+let AffectedUser = "Maximilian Olo";
+AADNonInteractiveUserSignInLogs
+| where TimeGenerated between (InvestigationStart .. InvestigationEnd)
+| where UserDisplayName =~ AffectedUser
+| extend
+    MFA_Requirement = tostring(AuthenticationRequirement),
+    MFA_RequirementPolicies = tostring(AuthenticationRequirementPolicies),
+    AuthenticationSteps = tostring(AuthenticationDetails),
+    LocationCity = tostring(parse_json(LocationDetails).city)
+| project
+    TimeGenerated,
+    UserDisplayName,
+    ResultType,
+    ResultSignature,
+    MFA_Requirement,
+    MFA_RequirementPolicies,
+    AuthenticationSteps,
+    LocationCity,
+    ClientAppUsed,
+    IPAddress
+| order by TimeGenerated desc

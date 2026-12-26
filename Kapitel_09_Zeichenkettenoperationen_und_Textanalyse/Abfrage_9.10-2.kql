@@ -1,0 +1,7 @@
+// Abfrage 9.10-2: Domäne und Benutzername aus einem Kontonamen parsen
+// Kapitel 9, Abschnitt 9.10: Parsen mit festen Formaten
+
+// Zerlegen eines UPN in Benutzername und Domäne
+SigninLogs
+| parse UserPrincipalName with Username "@" Domain
+| project TimeGenerated, UserPrincipalName, Username, Domain

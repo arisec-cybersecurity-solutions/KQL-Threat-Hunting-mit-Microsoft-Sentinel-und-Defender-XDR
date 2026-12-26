@@ -1,0 +1,11 @@
+// Abfrage 11.2-3: Erfolgreiche und fehlgeschlagene Anmeldungen in einem Zeitdiagramm
+// Kapitel 11, Abschnitt 11.2: Anpassen von Visualisierungen
+
+// Erfolgreiche und fehlgeschlagene Entra-ID-Anmeldungen als zwei Linien im Zeitdiagramm
+let timeRange = 30d;
+let timeBin = 1h;
+SigninLogs
+| where TimeGenerated > ago(timeRange)
+| extend Status = iff(ResultType == "0", "Erfolgreich", "Fehlgeschlagen")
+| summarize LoginCount = count() by bin(TimeGenerated, timeBin), Status
+| render timechart with (series=Status, title="Anmeldungen nach Ergebnis", ytitle="Anzahl")

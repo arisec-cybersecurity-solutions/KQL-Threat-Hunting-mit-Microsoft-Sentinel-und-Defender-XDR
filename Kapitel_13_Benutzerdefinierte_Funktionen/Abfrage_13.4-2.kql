@@ -1,0 +1,6 @@
+// Abfrage 13.4-2: Die gespeicherte Funktion failedlogin auf einen Benutzer eingrenzen
+// Kapitel 13, Abschnitt 13.4: Beispiel für eine gespeicherte Funktion
+
+// Gespeicherte Funktion failedlogin auf einen Benutzer eingrenzen
+failedlogin
+| where UserPrincipalName contains "ari"

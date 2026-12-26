@@ -1,0 +1,7 @@
+// Abfrage 7.2-1: Anmeldungen je Benutzer mit summarize und count() zählen
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Anzahl der Anmeldungen pro Benutzer
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize LoginCount = count() by UserPrincipalName

@@ -1,0 +1,8 @@
+// Abfrage 5.6-2: | project-away – Vier Spalten aus Audit-Einträgen mit project-away entfernen
+// Kapitel 5, Abschnitt 5.6: Spaltenauswahl mit project
+
+// Dieselben Audit-Einträge ohne vier bestimmte Spalten
+AuditLogs
+| where TimeGenerated > ago(7d)
+| extend FailedLoginFlag = iff(Result != "success", true, false)
+| project-away TimeGenerated, FailedLoginFlag, InitiatedBy, ActivityDisplayName

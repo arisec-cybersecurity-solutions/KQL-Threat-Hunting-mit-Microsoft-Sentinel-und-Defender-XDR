@@ -1,0 +1,10 @@
+// Abfrage 14.4-1: Fehlgeschlagene Anmeldungen je Benutzer, IP-Adresse und Anwendung in Fünf-Minuten-Fenstern
+// Kapitel 14, Abschnitt 14.4: Eine geplante Abfrageregel erstellen (Scheduled Query Rule)
+
+// Mehr als 3 Fehlversuche je Benutzer, IP und App in 5 Minuten
+SigninLogs
+| where ResultType != 0
+| summarize FailedAttempts = count() by UserPrincipalName, IPAddress, AppDisplayName, bin(TimeGenerated, 5m)
+| where FailedAttempts > 3
+| project TimeGenerated, UserPrincipalName , IPAddress, AppDisplayName, FailedAttempts
+| sort by FailedAttempts desc

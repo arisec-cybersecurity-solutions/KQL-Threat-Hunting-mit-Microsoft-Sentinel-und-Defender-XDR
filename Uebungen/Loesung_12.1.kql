@@ -1,0 +1,17 @@
+// Übung 12.1: Welche Konten hatten gestern mehr als dreimal so viele Fehlversuche wie im
+// Schnitt der 14 Tage davor? Nutze materialize(), weil du dieselbe Teilabfrage zweimal
+// brauchst.
+
+let Fehlversuche = materialize(
+    SigninLogs
+    | where TimeGenerated > ago(15d)
+    | where ResultType != "0"
+    | summarize ProTag = count() by UserPrincipalName, Tag = startofday(TimeGenerated));
+let Baseline = Fehlversuche
+    | where Tag < startofday(ago(1d))
+    | summarize Schnitt = avg(ProTag) by UserPrincipalName;
+Fehlversuche
+| where Tag == startofday(ago(1d))
+| join kind=inner Baseline on UserPrincipalName
+| where ProTag > 3 * Schnitt
+| project UserPrincipalName, Gestern = ProTag, Schnitt = round(Schnitt, 1)

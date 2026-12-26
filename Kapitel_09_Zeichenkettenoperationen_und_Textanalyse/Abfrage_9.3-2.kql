@@ -1,0 +1,7 @@
+// Abfrage 9.3-2: Die ersten acht Zeichen einer Befehlszeile extrahieren
+// Kapitel 9, Abschnitt 9.3: Teilstrings extrahieren
+
+// Extrahieren der ersten 8 Zeichen eines Prozessnamens
+DeviceProcessEvents
+| where ProcessCommandLine contains "powershell"
+| extend ShortProcessName = substring(ProcessCommandLine, 0, 8)

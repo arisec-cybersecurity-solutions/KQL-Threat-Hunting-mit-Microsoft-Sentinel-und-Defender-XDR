@@ -1,0 +1,8 @@
+// Abfrage 5.4-4: Gelöschte Schattenkopien per vssadmin mit has_all aufspüren
+// Kapitel 5, Abschnitt 5.4: Filtern mit Listen
+
+// Löschen von Schattenkopien per vssadmin aufspüren
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where ProcessCommandLine has_all ("vssadmin", "delete", "shadows")  // alle Begriffe
+| project TimeGenerated, DeviceName, AccountName, ProcessCommandLine

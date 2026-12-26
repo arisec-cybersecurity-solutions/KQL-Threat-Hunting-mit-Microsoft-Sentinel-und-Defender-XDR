@@ -1,0 +1,7 @@
+// Abfrage 24.1-11: Tabellen mit gefülltem Feld AdditionalFields finden (union)
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Tabellen ermitteln, in denen AdditionalFields gefüllt ist
+union DeviceProcessEvents, DeviceEvents, DeviceFileEvents, DeviceImageLoadEvents
+| where AdditionalFields != ""
+| distinct Type

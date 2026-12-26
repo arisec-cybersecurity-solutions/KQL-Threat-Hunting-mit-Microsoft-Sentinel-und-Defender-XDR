@@ -1,0 +1,5 @@
+// Abfrage 6.2-1: Aktuellen Zeitpunkt mit print und now() ausgeben
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Aktuellen Zeitpunkt ausgeben
+print CurrentTime = now()

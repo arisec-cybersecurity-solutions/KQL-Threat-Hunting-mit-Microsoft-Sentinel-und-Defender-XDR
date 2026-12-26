@@ -1,0 +1,27 @@
+// Abfrage 21.4-4: Phishing-Simulation 2 – Suche nach Prozessen, die durch WINWORD.EXE gestartet wurden
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Von WINWORD.EXE gestartete Prozesse auf dem betroffenen Gerät
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+DeviceProcessEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| where InitiatingProcessFileName =~ "WINWORD.EXE"
+| project
+    Timestamp,
+    DeviceName,
+    AccountUpn,
+    FileName,
+    FolderPath,
+    ProcessCommandLine,
+    ProcessId,
+    ProcessIntegrityLevel,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine,
+    InitiatingProcessId,
+    SHA1,
+    SHA256
+| order by Timestamp asc

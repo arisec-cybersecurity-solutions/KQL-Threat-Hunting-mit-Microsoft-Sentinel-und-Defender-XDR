@@ -1,0 +1,7 @@
+// Abfrage 9.10-1: Eine Protokollzeile mit bekanntem Format zerlegen
+// Kapitel 9, Abschnitt 9.10: Parsen mit festen Formaten
+
+// Parsen einer Protokollzeile mit bekanntem Format
+let LogLine = "User john.doe logged in from 192.168.1.100 at 2023-04-15 14:30:25";
+print LogLine
+| parse LogLine with "User " Username " logged in from " IPAddress " at " Timestamp:datetime

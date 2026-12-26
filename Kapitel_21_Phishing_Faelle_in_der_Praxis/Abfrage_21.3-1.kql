@@ -1,0 +1,7 @@
+// Abfrage 21.3-1: Phishing-Simulation 2 – Spalten der Tabelle EmailAttachmentInfo anzeigen
+// Kapitel 21, Abschnitt 21.3: Phishing-Simulation 2 – Malware Attachment – Project Manager - Job description
+
+//Einen einzigen Treffer holen, um die Spalten zu sehen
+EmailAttachmentInfo
+| where TimeGenerated > ago(1d)
+| take 1

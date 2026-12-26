@@ -1,0 +1,11 @@
+// Abfrage 11.4-2: Visualisierung von Anmeldeaktivitäten nach Standort
+// Kapitel 11, Abschnitt 11.4: Visualisierung in Microsoft-Sentinel-Workbooks
+
+//Visualisierung von Anmeldeaktivitäten nach Standort
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where ResultType == 0 // Erfolgreiche Anmeldungen
+| summarize LoginCount = count() by Location =
+tostring(LocationDetails.countryOrRegion)
+| sort by LoginCount desc
+| render piechart with (title = "Anmeldungen nach Land")

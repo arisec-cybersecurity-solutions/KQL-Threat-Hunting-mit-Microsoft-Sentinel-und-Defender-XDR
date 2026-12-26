@@ -1,0 +1,6 @@
+// Abfrage 7.2-11: Anwendungen je Benutzer mit make_list() sammeln
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+//  Für jeden Benutzer wird eine Liste aller Apps angezeigt, bei denen er sich angemeldet hat.
+SigninLogs
+| summarize AppsListe = make_list(AppDisplayName) by UserPrincipalName

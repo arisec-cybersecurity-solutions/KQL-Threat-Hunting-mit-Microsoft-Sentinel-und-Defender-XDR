@@ -1,0 +1,13 @@
+// Abfrage 8.7-5: Fehlende Tabellen mit isfuzzy überspringen
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Fehlanmeldungen aus zwei Tabellen, auch wenn eine fehlt
+union isfuzzy=true
+    (SecurityEvent
+     | where TimeGenerated > ago(1d)
+     | where EventID == 4625
+     | project TimeGenerated, Account, Computer),
+    (DeviceLogonEvents
+     | where TimeGenerated > ago(1d)
+     | where ActionType == "LogonFailed"
+     | project TimeGenerated, Account = AccountName, Computer = DeviceName)

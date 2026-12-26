@@ -1,0 +1,14 @@
+// Abfrage 5.8-1: Anmeldeergebnisse mit case() in Kategorien einteilen
+// Kapitel 5, Abschnitt 5.8: Bedingte Spalten mit iff oder case
+
+// ResultType mit case() in Fehlerkategorien einteilen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| extend ErrorCategory = case(
+   ResultType == "0", "Erfolgreich",
+   ResultType in ("50074", "50140"), "Unterbrechung",
+   ResultType in ("50126", "500121"), "Anmeldung fehlgeschlagen",
+   ResultType == "53003", "Durch Conditional Access blockiert",
+   "Sonstiger Fehler"
+)
+| project TimeGenerated, UserPrincipalName, ResultType, ErrorCategory

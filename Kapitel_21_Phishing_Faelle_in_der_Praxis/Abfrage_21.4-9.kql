@@ -1,0 +1,29 @@
+// Abfrage 21.4-9: Phishing-Simulation 2 – Suche nach zusätzlich heruntergeladenen Dateien beziehungsweise Payloads
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Dateien mit Download-Herkunft (URL, Referrer, IP)
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+DeviceFileEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| where isnotempty(FileOriginUrl)
+    or isnotempty(FileOriginReferrerUrl)
+    or isnotempty(FileOriginIP)
+| project
+    Timestamp,
+    DeviceName,
+    ActionType,
+    FileName,
+    FolderPath,
+    SHA1,
+    SHA256,
+    FileOriginUrl,
+    FileOriginReferrerUrl,
+    FileOriginIP,
+    InitiatingProcessAccountUpn,
+    InitiatingProcessFileName,
+    InitiatingProcessCommandLine
+| order by Timestamp asc

@@ -1,0 +1,14 @@
+// Abfrage 5.2-1: Vergleichsoperatoren im Einsatz: Fehlanmeldungen von Admin-Konten nach Konto und Host
+// Kapitel 5, Abschnitt 5.2: Vergleichsoperatoren
+
+// Fehlanmeldungen je Konto und Host mit Vergleichsoperatoren
+SecurityEvent
+| where EventID == 4625                      // Gleich: Nur fehlgeschlagene Logons
+| where AccountType != "Machine"             // Ungleich: Keine Maschinenkonten
+| where LogonType in (2, 3, 10)              // In: Interaktiv, Netzwerk oder RDP
+| where Computer !in~ ("test-pc.ari-lab01.de", "lab-pc.ari-lab01.de")   // Nicht in: Hosts ausschließen (FQDN, ohne Groß-/Kleinschreibung)
+| where TargetUserName startswith "admin"    // Beginnt mit: Admin-Konten
+| where TargetUserName !contains "guest"     // Enthält nicht: Gastkonten ausschließen
+| where TimeGenerated between (datetime(2026-12-01) .. datetime(2026-12-18 23:59:59))  // Zwischen: Zeitraum inkl. 18.12.
+| summarize FailedAttempts = count() by TargetUserName, Computer   // Zählen: Fehlversuche je Zielkonto und Host
+| sort by FailedAttempts desc   // Sortieren: die meisten Fehlversuche zuerst

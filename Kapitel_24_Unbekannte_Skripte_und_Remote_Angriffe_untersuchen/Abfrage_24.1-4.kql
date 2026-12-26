@@ -1,0 +1,12 @@
+// Abfrage 24.1-4: Die beiden Ereignisse im Detail, zur besseren Lesbarkeit aufbereitet
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Hinweis: Im Buch steht unter dieser Nummer das Ergebnis von Abfrage 24.1-3.
+// Damit du es selbst erzeugen kannst, ist hier dieselbe Abfrage noch einmal.
+// PowerShell-Ausführungen von admin mit den relevanten Spalten
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where DeviceName contains "win11.ari-lab01.de"
+| where InitiatingProcessFileName == @"powershell.exe"
+| where AccountName == @"admin"
+| project TimeGenerated, ProcessCommandLine, AccountName, ActionType, FileName, FolderPath

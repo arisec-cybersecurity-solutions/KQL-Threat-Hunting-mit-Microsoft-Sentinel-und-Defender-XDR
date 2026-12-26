@@ -1,0 +1,13 @@
+// Abfrage 7.3-1: Perzentil der aktiven Zeitspanne pro Benutzer (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.3: Statistische Funktionen
+
+// 95. Perzentil der aktiven Zeitspanne je Benutzer (7 Tage)
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize
+    FirstSignIn = min(TimeGenerated),
+    LastSignIn = max(TimeGenerated),
+    SignInCount = count()
+by UserPrincipalName
+| extend ActivePeriodMinutes = datetime_diff('minute', LastSignIn, FirstSignIn)
+| summarize p95_ActivePeriod = percentile(ActivePeriodMinutes, 95)

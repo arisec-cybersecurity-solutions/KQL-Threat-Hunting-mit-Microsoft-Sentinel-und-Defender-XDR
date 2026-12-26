@@ -1,0 +1,15 @@
+// Abfrage 7.4-3: Erkennung von Lateral Movement (IPs)
+// Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
+
+// Konten mit erfolgreichen Anmeldungen von mehr als 5 IPs
+SigninLogs
+| where TimeGenerated > ago(1d)
+| where ResultType == 0  // erfolgreiche Anmeldungen
+| where isnotempty(IPAddress)
+| summarize
+    LoginCount = count(),
+    IPs = make_set(IPAddress),
+    IPCount = dcount(IPAddress)
+  by UserPrincipalName
+| where IPCount > 5
+| sort by IPCount desc

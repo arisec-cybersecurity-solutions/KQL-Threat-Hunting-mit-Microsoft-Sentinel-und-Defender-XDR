@@ -1,0 +1,8 @@
+// Abfrage 8.6-3: Nur gemeinsame Spalten mit kind=inner
+// Kapitel 8, Abschnitt 8.6: Union mit unterschiedlichen Schemas
+
+// Nur gemeinsame Spalten aus Sign-in- und Audit-Ereignissen
+union kind=inner withsource = TableName
+    SigninLogs, AuditLogs
+| where TimeGenerated > ago(1h)
+| take 10

@@ -1,0 +1,8 @@
+// Abfrage 5.5-5: IP-Adressen und Standorte eines Kontos mit distinct
+// Kapitel 5, Abschnitt 5.5: Sortieren und begrenzen mit sort by, take, top und distinct
+
+// IP-Adressen und Standorte eines Kontos in den letzten 7 Tagen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where UserPrincipalName =~ "info@ari-sec.de"
+| distinct IPAddress, Location

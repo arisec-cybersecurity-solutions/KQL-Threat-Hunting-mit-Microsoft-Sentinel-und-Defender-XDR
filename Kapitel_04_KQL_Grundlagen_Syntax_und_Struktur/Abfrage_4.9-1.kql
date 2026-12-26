@@ -1,0 +1,7 @@
+// Abfrage 4.9-1: JSON-Werte aus AuthenticationDetails und DeviceDetail extrahieren
+// Kapitel 4, Abschnitt 4.9: Arbeiten mit dynamischen Daten (JSON)
+
+// Ersten Authentifizierungsschritt und Betriebssystem auslesen
+SigninLogs
+| extend authenticationStepRequirement_ = tostring(parse_json(AuthenticationDetails)[0].authenticationStepRequirement)
+| extend operatingSystem_ = tostring(DeviceDetail.operatingSystem)

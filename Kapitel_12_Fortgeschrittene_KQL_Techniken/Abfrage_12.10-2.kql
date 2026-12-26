@@ -1,0 +1,64 @@
+// Abfrage 12.10-2: Erkennung von Credential Dumping (Windows, SecurityEvent 4688)
+// Kapitel 12, Abschnitt 12.10: Praktische Beispiele zu Kapitel 12
+
+// Erkennung von Credential Dumping (Windows SecurityEvent 4688)
+let timeRange = 30d;
+// Verdächtige Tool-/Binärnamen (eher: Toolnamen + typische LOLBins; keine Systemprozesse als "Toolname")
+let credentialDumpingProcessNames = dynamic([
+  "mimikatz.exe","wce.exe","pwdump.exe","procdump.exe","gsecdump.exe",
+  "ntdsutil.exe","vssadmin.exe","dsquery.exe","csvde.exe","ldifde.exe",
+  "rundll32.exe","powershell.exe","cmd.exe"
+]);
+// Verdächtige CommandLine-Indikatoren / Artefakte
+let credentialDumpingParams = dynamic([
+  "sekurlsa::logonpasswords","sekurlsa","lsadump","hashdump","minidump",
+  "readprocessmemory","comsvcs.dll","procdump","-ma","-mp","lsass",
+  "ntds.dit","sam","security","system","reg save","vss","shadow","create shadow"
+]);
+let base4688 =
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+    | where EventID == 4688
+    | extend NewProcessName = tolower(tostring(NewProcessName))
+    | extend ProcessName = tostring(split(NewProcessName, "\\")[-1])
+    | extend CommandLine = tolower(tostring(CommandLine))
+    | extend Account = strcat(tostring(SubjectDomainName), "\\", tostring(SubjectUserName))
+    | project TimeGenerated, Computer, Account, ProcessName, NewProcessName, CommandLine;
+// 1) Treffer über Prozessname
+let suspiciousProcesses =
+    base4688
+    | where ProcessName in~ (credentialDumpingProcessNames)
+        or NewProcessName has_any (credentialDumpingProcessNames)
+    | project TimeGenerated, Computer, Account, Process=ProcessName, CommandLine, DetectionType="Suspicious Process";
+// 2) Treffer über CommandLine
+let suspiciousCommands =
+    base4688
+    | where CommandLine has_any (credentialDumpingParams)
+    | project TimeGenerated, Computer, Account, Process=ProcessName, CommandLine, DetectionType="Suspicious Command";
+// 3) Kombinieren + Taktik/Technik labeln
+union suspiciousProcesses, suspiciousCommands
+| extend LowerProcess = tolower(tostring(Process))
+| extend LowerCommandLine = tolower(tostring(CommandLine))
+| extend MatchedProcess = case(
+    LowerProcess has "mimikatz", "Mimikatz",
+    LowerProcess has "procdump", "ProcDump",
+    LowerProcess has "ntdsutil", "NTDSUTIL",
+    LowerProcess has "vssadmin", "VSSADMIN",
+    LowerProcess has "powershell", "PowerShell",
+    LowerProcess has "rundll32", "Rundll32",
+    "Other"
+)
+| extend MatchedTechnique = case(
+    LowerCommandLine has "sekurlsa::logonpasswords" or (LowerCommandLine has "sekurlsa" and LowerCommandLine has "logon"), "Mimikatz Sekurlsa",
+    LowerCommandLine has "lsadump", "LSA Dump",
+    LowerCommandLine has "hashdump", "Hash Dump",
+    LowerCommandLine has "ntds.dit" or LowerCommandLine has "ntdsutil", "NTDS Extraction",
+    (LowerCommandLine has "reg save" and LowerCommandLine has "sam"), "SAM Hive Save",
+    (LowerCommandLine has "lsass" and (LowerCommandLine has "minidump" or LowerCommandLine has "dump" or LowerCommandLine has "-ma" or LowerCommandLine has "-mp")), "LSASS Dump",
+    LowerCommandLine has "comsvcs.dll", "COMSVCS MiniDump",
+    LowerCommandLine has "readprocessmemory", "Process Memory Read",
+    (LowerCommandLine has "vss" or LowerCommandLine has "shadow"), "Volume Shadow Copy",
+    "Other"
+)
+| project TimeGenerated, Computer, Account, Process, CommandLine, DetectionType, MatchedProcess, MatchedTechnique
+| order by TimeGenerated desc

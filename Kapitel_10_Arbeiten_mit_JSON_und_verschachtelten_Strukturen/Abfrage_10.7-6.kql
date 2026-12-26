@@ -1,0 +1,14 @@
+// Abfrage 10.7-6: Einen Rollennamen aus mehrfach verschachtelten Audit-Log-Feldern extrahieren
+// Kapitel 10, Abschnitt 10.7: Arbeiten mit Arrays
+
+// Rollennamen aus Rollenzuweisungen der letzten 7 Tage
+AuditLogs
+| where TimeGenerated > ago(7d)
+| where OperationName =~ "Add member to role"
+| extend ModProps = TargetResources[0].modifiedProperties
+| mv-expand ModProps
+| where tostring(ModProps.displayName) == "Role.DisplayName"
+| extend RoleName =
+    tostring(parse_json(tostring(ModProps.newValue)))
+| extend TargetUser = tostring(TargetResources[0].userPrincipalName)
+| project TimeGenerated, TargetUser, RoleName

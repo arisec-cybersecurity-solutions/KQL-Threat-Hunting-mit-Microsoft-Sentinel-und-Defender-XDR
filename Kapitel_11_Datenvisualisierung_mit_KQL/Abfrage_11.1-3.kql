@@ -1,0 +1,9 @@
+// Abfrage 11.1-3: Flächendiagramm der PowerShell-Ausführungen pro Stunde
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// PowerShell-Ausführungen pro Stunde als Flächendiagramm
+DeviceEvents
+| where TimeGenerated > ago(1d)
+| where ActionType == "PowerShellCommand"
+| summarize PowerShellCount = count() by bin(TimeGenerated, 1h)
+| render areachart

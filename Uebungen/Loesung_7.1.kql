@@ -1,0 +1,9 @@
+// Übung 7.1: Welche Konten haben sich in den letzten sieben Tagen erfolgreich aus mehr als
+// drei Ländern angemeldet? Gib die Länder als Liste mit aus.
+
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType == "0"
+| summarize Laender = dcount(Location), Liste = make_set(Location) by UserPrincipalName
+| where Laender > 3
+| sort by Laender desc

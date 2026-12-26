@@ -1,0 +1,16 @@
+// Abfrage 21.2-6: Phishing-Simulation 1 – Baseline Credential Harvest: Host Connection und App-/Process-Analyse
+// Kapitel 21, Abschnitt 21.2: Phishing-Simulation 1 – Baseline Credential Harvest: 2 Failed messages to you
+
+// Verbindungen und Befehlszeilen mit Bezug zur Phishing-URL
+DeviceNetworkEvents
+| where InitiatingProcessCommandLine contains "https://www.attemplate.com/"
+    or RemoteUrl contains "https://www.attemplate.com/"
+| project
+    TimeGenerated,
+    ActionType,
+    InitiatingProcessAccountUpn,
+    InitiatingProcessFileName,
+    InitiatingProcessFolderPath,
+    InitiatingProcessVersionInfoFileDescription,
+    IsInitiatingProcessRemoteSession,
+    DeviceName

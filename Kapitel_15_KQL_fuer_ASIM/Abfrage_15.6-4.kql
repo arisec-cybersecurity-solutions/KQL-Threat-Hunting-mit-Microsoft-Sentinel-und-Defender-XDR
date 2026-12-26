@@ -1,0 +1,56 @@
+// Abfrage 15.6-4: NetworkSession-Parser für DeviceNetworkEvents mit Filterparametern
+// Kapitel 15, Abschnitt 15.6: Erstellen eigener ASIM-Parser
+
+DeviceNetworkEvents
+| where isnull(starttime) or Timestamp >= starttime
+| where isnull(endtime) or Timestamp <= endtime
+| where isnull(dstportnumber) or RemotePort == dstportnumber
+| extend
+    EventTime = Timestamp,
+    SrcIpAddr = tostring(column_ifexists("LocalIP", "")),
+    SrcHostname = tostring(column_ifexists("DeviceName", "")),
+    DstIpAddr = tostring(column_ifexists("RemoteIP", "")),
+    DstHostname = tostring(column_ifexists("RemoteUrl", "")),
+    DstPortNumber = toint(column_ifexists("RemotePort", int(null))),
+    IpProtocol = tostring(column_ifexists("Protocol", "")),
+    DvcAction = tostring(column_ifexists("ActionType", "")),
+    SrcProcessName = tostring(column_ifexists("InitiatingProcessFileName", "")),
+    SrcProcessCommandLine = tostring(column_ifexists("InitiatingProcessCommandLine", "")),
+    SrcUsername = tostring(column_ifexists("InitiatingProcessAccountName", ""))
+| extend
+    EventResult = case(
+        DvcAction contains "Failed" or DvcAction contains "Blocked" or DvcAction contains "Denied", "Failure",
+        isnotempty(DstIpAddr) or isnotempty(DstHostname), "Success",
+        "NA"
+    )
+| where eventresult == "*" or EventResult =~ eventresult
+| extend
+    EventType = "NetworkSession",
+    EventCount = 1,
+    EventProduct = "Microsoft Defender for Endpoint",
+    EventVendor = "Microsoft",
+    EventSchema = "NetworkSession",
+    EventSeverity = "Informational",
+    EventStartTime = EventTime,
+    EventEndTime = EventTime
+| project
+    TimeGenerated = EventTime,
+    EventStartTime,
+    EventEndTime,
+    EventType,
+    EventResult,
+    EventCount,
+    EventProduct,
+    EventVendor,
+    EventSchema,
+    EventSeverity,
+    SrcIpAddr,
+    SrcHostname,
+    DstIpAddr,
+    DstHostname,
+    DstPortNumber,
+    IpProtocol,
+    DvcAction,
+    SrcProcessName,
+    SrcProcessCommandLine,
+    SrcUsername

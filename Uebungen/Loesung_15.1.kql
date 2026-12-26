@@ -1,0 +1,12 @@
+// Übung 15.1: Zähle mit dem vereinheitlichenden Parser alle fehlgeschlagenen Anmeldungen der
+// letzten 24 Stunden, egal aus welcher Quelle. Ermittle sie pro Zielkonto und Quell-IP-
+// Adresse und zeig die häufigsten zuerst. Filtere über die Parameter des Parsers, nicht mit
+// where.
+
+_Im_Authentication(
+    starttime = ago(24h),
+    eventresult = "Failure"
+)
+| summarize FehlgeschlageneAnmeldungen = count()
+    by TargetUsername, SrcIpAddr
+| sort by FehlgeschlageneAnmeldungen desc

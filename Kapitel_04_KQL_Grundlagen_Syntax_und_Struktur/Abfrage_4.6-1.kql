@@ -1,0 +1,10 @@
+// Abfrage 4.6-1: Kommentierte und formatierte Abfrage
+// Kapitel 4, Abschnitt 4.6: Kommentare und Formatierung
+
+// Diese Abfrage zählt fehlgeschlagene Anmeldungen in den letzten 7 Tagen
+SigninLogs
+| where TimeGenerated > ago(7d)  // Filtert nur Ereignisse der letzten 7 Tage
+| where ResultType != "0" // Filtert fehlgeschlagene Anmeldungen (ResultType = 0 bedeutet erfolgreiche Anmeldung)
+| summarize Failed_Login = count() by Identity, Location  // Zählt die Anzahl der fehlgeschlagenen Anmeldungen pro Benutzer (Identity) und Standort (Location)
+| where Failed_Login > 1 // Zeigt nur Benutzer mit mehr als einer fehlgeschlagenen Anmeldung
+| order by Failed_Login desc // Sortiert die Ergebnisse absteigend nach Anzahl der fehlgeschlagenen Anmeldungen

@@ -1,0 +1,6 @@
+// Abfrage 6.4-1: Ereignisse der letzten Stunde filtern
+// Kapitel 6, Abschnitt 6.4: Filtern nach Zeit
+
+// Events der letzten Stunde
+SecurityEvent
+| where TimeGenerated > ago(1h)

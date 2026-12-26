@@ -1,0 +1,17 @@
+// Abfrage 8.6-2: Spalten nach dem union normalisieren
+// Kapitel 8, Abschnitt 8.6: Union mit unterschiedlichen Schemas
+
+// Windows- und Entra-ID-Anmeldungen, Benutzer vereinheitlicht
+union
+    (SecurityEvent
+     | where TimeGenerated > ago(1d)
+     | where EventID in (4624, 4625)
+     | project TimeGenerated, Account, EventID),
+    (SigninLogs
+     | where TimeGenerated > ago(1d)
+     | project TimeGenerated, UserPrincipalName, ResultType)
+| extend NormalizedUser = coalesce(Account, UserPrincipalName)
+| extend EventType = iff(isnotnull(EventID),
+                         strcat("Windows - ", EventID),
+                         strcat("Entra ID - ", ResultType))
+| project TimeGenerated, NormalizedUser, EventType

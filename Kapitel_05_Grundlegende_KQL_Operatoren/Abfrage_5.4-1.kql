@@ -1,0 +1,10 @@
+// Abfrage 5.4-1: MFA- und Token-Fehler aus Deutschland ohne Servicekonten
+// Kapitel 5, Abschnitt 5.4: Filtern mit Listen
+
+// MFA-Anforderungen und Token-Fehler der letzten 7 Tage ohne Servicekonten
+SigninLogs
+| where TimeGenerated > ago(7d) // Letzte 7 Tage
+| where ResultType in ("50074", "700082", "700084", "70043") // MFA-Anforderungen oder Token-Fehler
+| where UserPrincipalName !contains "service" // Servicekonten ausschließen
+| where Location == "DE" // Anmeldungen aus Deutschland
+| project TimeGenerated, UserPrincipalName, ResultType, Location, AppDisplayName

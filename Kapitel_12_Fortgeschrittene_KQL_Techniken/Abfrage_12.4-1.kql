@@ -1,0 +1,37 @@
+// Abfrage 12.4-1: let – FailedLogins und SuccessfulAdminLogins in einem Resultset
+// Kapitel 12, Abschnitt 12.4: Parametrisierte Funktionen
+
+// Definition einer parametrisierten Funktion
+let GetFailedLogins = (timeRange:timespan) {
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+    | where EventID == 4625
+};
+let AnalyzeLogins = (timeRange:timespan, eventId:int, accountFilter:string = "") {
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+    | where EventID == eventId
+    | where isempty(accountFilter) or Account contains accountFilter
+};
+// Zusammenfassung fehlgeschlagener Logins (1h, 1d) -> einheitliches Schema
+let FailedSummary =
+union
+(
+    GetFailedLogins(1h)
+    | summarize Count = count()
+    | extend Metric = "FailedLogins_Last1h", Account = ""
+),
+(
+    GetFailedLogins(1d)
+    | summarize Count = count()
+    | extend Metric = "FailedLogins_Last1d", Account = ""
+);
+// B) Erfolgreiche Admin-Logins (4624) der letzten 24h nach Account
+let AdminSuccess =
+AnalyzeLogins(1d, 4624, "admin")
+| summarize Count = count() by Account
+| extend Metric = "SuccessfulAdminLogins_Last1d";
+FailedSummary
+| union AdminSuccess
+| project Metric, Account, Count
+| order by Metric asc, Count desc

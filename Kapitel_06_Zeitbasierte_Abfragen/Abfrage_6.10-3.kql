@@ -1,0 +1,15 @@
+// Abfrage 6.10-3: Konten mit dem stärksten Anstieg fehlgeschlagener Anmeldungen
+// Kapitel 6, Abschnitt 6.10: Trendanalyse und Anomalieerkennung
+
+// Konten mit dem stärksten Anstieg fehlgeschlagener Anmeldungen
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where ResultType == "50126"   // Falscher Benutzername oder falsches Passwort
+| make-series FailedSignIns = count() default=0
+          on TimeGenerated from ago(30d) to now() step 1d
+          by UserPrincipalName
+| extend (RSquare, Slope, Variance, RVariance, Intercept, LineFit) =
+          series_fit_line(FailedSignIns)
+| where Slope > 0 and RSquare > 0.5   // Nur stetige Anstiege
+| project UserPrincipalName, Slope, RSquare
+| top 10 by Slope

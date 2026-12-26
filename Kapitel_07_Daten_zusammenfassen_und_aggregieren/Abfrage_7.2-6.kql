@@ -1,0 +1,10 @@
+// Abfrage 7.2-6: Erste und letzte Anmeldung je Benutzer mit min() und max()
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Erste und letzte Anmeldung pro Benutzer
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize
+FirstLogin = min(TimeGenerated),
+LastLogin = max(TimeGenerated)
+by UserPrincipalName

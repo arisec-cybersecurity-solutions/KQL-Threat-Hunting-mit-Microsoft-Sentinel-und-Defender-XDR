@@ -1,0 +1,7 @@
+// Abfrage 24.1-9: Suche nach den skriptgesteuerten Befehlszeilen (DeviceProcessEvents)
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Alle unterschiedlichen Befehlszeilen mit Bezug auf Laufwerk E:\
+DeviceProcessEvents
+| where ProcessCommandLine contains "E:\\"
+| distinct ProcessCommandLine

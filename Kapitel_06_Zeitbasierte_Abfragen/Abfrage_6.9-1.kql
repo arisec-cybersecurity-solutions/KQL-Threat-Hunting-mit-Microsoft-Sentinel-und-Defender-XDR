@@ -1,0 +1,8 @@
+// Abfrage 6.9-1: Zeitreihe der stündlichen Anmeldungen mit make-series
+// Kapitel 6, Abschnitt 6.9: Zeitreihenanalyse
+
+// Zeitreihe der stündlichen Anmeldungen erstellen
+SigninLogs
+| where TimeGenerated > ago(7d)
+| make-series LoginsPerHour = count() default=0 on TimeGenerated from ago(7d) to now() step 1h
+| render timechart

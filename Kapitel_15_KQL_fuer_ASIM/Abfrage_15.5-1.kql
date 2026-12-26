@@ -1,0 +1,26 @@
+// Abfrage 15.5-1: Verdächtige PowerShell-Ausführungen quellenunabhängig aufspüren
+// Kapitel 15, Abschnitt 15.5: Praktische Anwendungsfälle für ASIM mit KQL
+
+// Portable Erkennungsregel für verdächtige PowerShell-Ausführung
+_ASim_ProcessEvent
+| where TimeGenerated > ago(1d)
+| extend
+    ProcessName = tostring(column_ifexists("TargetProcessName", "")),
+    CommandLine = tostring(column_ifexists("TargetProcessCommandLine", "")),
+    Host = tostring(column_ifexists("DvcHostname", column_ifexists("Dvc", ""))),
+    User = tostring(column_ifexists("ActorUsername", ""))
+| where ProcessName has_any ("powershell.exe", "pwsh.exe")
+    or CommandLine has_any ("powershell", "pwsh")
+| where CommandLine contains "-enc"
+    or CommandLine contains "-encodedcommand"
+    or CommandLine contains "frombase64string"
+    or CommandLine contains "downloadstring"
+    or CommandLine contains "invoke-expression"
+    or CommandLine contains "bypass"
+    or CommandLine contains "hidden"
+| summarize
+    ExecutionCount = count(),
+    Users = make_set(User, 20),
+    Commands = make_set(CommandLine, 10)
+    by Host, ProcessName
+| sort by ExecutionCount desc

@@ -1,0 +1,6 @@
+// Abfrage 6.2-2: Anmeldungen der letzten 24 Stunden mit ago() filtern
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen der letzten 24 Stunden
+SigninLogs
+| where TimeGenerated > ago(1d)

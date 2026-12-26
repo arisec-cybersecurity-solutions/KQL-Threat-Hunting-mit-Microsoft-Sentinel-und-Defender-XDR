@@ -1,0 +1,10 @@
+// Abfrage 4.5-2: Stolperstein – Filter auf eine Spalte, die nach summarize fehlt
+// Kapitel 4, Abschnitt 4.5: Pipe-Operator und Abfragestruktur
+
+// Achtung, schlägt fehl: ResultType fehlt nach summarize
+SigninLogs
+| where TimeGenerated > ago(7d)
+| summarize Failed_Login = count() by Identity, Location
+| where ResultType != "0"
+| where Failed_Login > 1
+| order by Failed_Login desc

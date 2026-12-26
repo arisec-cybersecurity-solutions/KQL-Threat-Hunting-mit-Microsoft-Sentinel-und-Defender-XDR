@@ -1,0 +1,36 @@
+// Abfrage 15.5-2: Erfolgreiche Anmeldung nach mehreren Fehlversuchen von derselben Quell-IP-Adresse
+// Kapitel 15, Abschnitt 15.5: Praktische Anwendungsfälle für ASIM mit KQL
+
+// Erkennung erfolgreicher Anmeldung nach vorherigen Fehlversuchen mit ASIM
+let FailedLogons =
+    _Im_Authentication
+    | where TimeGenerated > ago(1d)
+    | where EventResult != "Success"
+    | summarize
+        FailedLogons = count(),
+        FirstFailure = min(TimeGenerated),
+        LastFailure = max(TimeGenerated)
+        by User, SrcIpAddr;
+let SuccessfulLogons =
+    _Im_Authentication
+    | where TimeGenerated > ago(1d)
+    | where EventResult == "Success"
+    | summarize
+        SuccessfulLogons = count(),
+        FirstSuccess = min(TimeGenerated),
+        LastSuccess = max(TimeGenerated)
+        by User, SrcIpAddr;
+FailedLogons
+| join kind=inner SuccessfulLogons on User, SrcIpAddr
+| where FirstSuccess > LastFailure
+| where FailedLogons >= 3
+| project
+    User,
+    SrcIpAddr,
+    FailedLogons,
+    SuccessfulLogons,
+    FirstFailure,
+    LastFailure,
+    FirstSuccess,
+    LastSuccess
+| sort by FailedLogons desc

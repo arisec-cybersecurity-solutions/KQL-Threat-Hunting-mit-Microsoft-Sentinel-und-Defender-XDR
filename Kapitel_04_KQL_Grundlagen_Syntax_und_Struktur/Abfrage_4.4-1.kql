@@ -1,0 +1,6 @@
+// Abfrage 4.4-1: Anmeldungen aus einem anderen Workspace abfragen
+// Kapitel 4, Abschnitt 4.4: Workspace-übergreifende Abfragen
+
+// Anmeldungen des letzten Tages aus einem anderen Workspace
+workspace("Sentinel-AriSec").SigninLogs
+| where TimeGenerated > ago(1d)

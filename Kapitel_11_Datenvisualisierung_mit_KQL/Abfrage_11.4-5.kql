@@ -1,0 +1,10 @@
+// Abfrage 11.4-5: Trendanalyse für Sicherheitswarnungen
+// Kapitel 11, Abschnitt 11.4: Visualisierung in Microsoft-Sentinel-Workbooks
+
+// Trendanalyse für Sicherheitswarnungen
+SecurityAlert
+| where TimeGenerated > ago(90d)
+| summarize AlertCount = count() by bin(TimeGenerated, 1d)
+| render timechart with (
+title = "Trend der Sicherheitswarnungen über 90 Tage"
+)

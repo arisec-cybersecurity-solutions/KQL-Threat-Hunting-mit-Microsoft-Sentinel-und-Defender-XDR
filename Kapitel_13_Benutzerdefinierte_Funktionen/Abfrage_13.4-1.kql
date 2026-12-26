@@ -1,0 +1,28 @@
+// Abfrage 13.4-1: Fehlgeschlagene Anmeldungen mit aufbereiteten Richtlinien-, Geräte- und Fehlerdetails
+// Kapitel 13, Abschnitt 13.4: Beispiel für eine gespeicherte Funktion
+
+// Fehlanmeldungen mit Richtlinien-, Geräte- und Fehlerdetails
+SigninLogs
+| where ResultType != "0"
+| extend 2fa = tostring(parse_json(tostring(ConditionalAccessPolicies[0].enforcedGrantControls))[0])
+| extend result_2fa = tostring(ConditionalAccessPolicies[0].result)
+| extend browser_ = tostring(DeviceDetail.browser)
+| extend DeviceName_ = tostring(DeviceDetail.displayName)
+| extend operatingSystem_ = tostring(DeviceDetail.operatingSystem)
+| extend AzureJoinType = tostring(DeviceDetail.trustType)
+| extend Login_failureReason_ = tostring(Status.failureReason)
+| project
+    TimeGenerated,
+    Identity,
+    UserPrincipalName,
+    Location,
+    AppDisplayName,
+    browser_,
+    ClientAppUsed,
+    2fa,
+    result_2fa,
+    DeviceName_,
+    operatingSystem_,
+    AzureJoinType,
+    RiskDetail,
+    Login_failureReason_

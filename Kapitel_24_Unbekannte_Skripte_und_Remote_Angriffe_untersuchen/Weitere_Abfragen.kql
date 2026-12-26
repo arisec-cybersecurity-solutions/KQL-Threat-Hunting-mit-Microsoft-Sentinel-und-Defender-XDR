@@ -1,0 +1,199 @@
+// Kapitel 24: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// Alarm-Evidenzen des Hosts win11 mit den wichtigsten Spalten
+AlertEvidence
+| where DeviceName contains "win11"
+| project TimeGenerated, Categories, DetectionSource, ServiceSource, DeviceName, RemoteIP, RemoteUrl, FileName, AdditionalFields
+
+// Tabellen mit Treffern für die IP-Adresse 10.0.0.54 ermitteln
+search "10.0.0.54"
+| summarize by Type
+
+// Dieselbe Tabellenliste mit distinct
+search "10.0.0.54"
+| distinct Type
+
+// Alarm-Evidenzen zur IP-Adresse 10.0.0.54
+search "10.0.0.54"
+| where Type contains "AlertEvidence"
+
+// Anmeldeereignisse zur IP 10.0.0.54 samt IsLocalLogon-Wert
+search "10.0.0.54"
+| where Type == "DeviceLogonEvents"
+| extend LocalSignin = parse_json(AdditionalFields_dynamic)["IsLocalLogon"]
+| project TimeGenerated, AccountName, AccountDomain, DeviceName, ActionType, Protocol, FailureReason, RemoteDeviceName, LocalSignin
+
+// Alle Ereignisse zu Host und Remote-IP aus acht Tabellen
+let Host = "win11.ari-lab01.de";
+let HostShort = "win11";
+let RemoteIPFilter = "10.0.0.54";
+let StartTime = datetime(2026-07-22T22:00:00);
+let EndTime = datetime(2026-07-23T02:00:00);
+union isfuzzy=true
+(
+    AlertEvidence
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | project
+        TimeGenerated,
+        TableName = "AlertEvidence",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = tostring(RemoteIP),
+        RemoteUrl = tostring(RemoteUrl),
+        FileName = tostring(FileName),
+        EventType = tostring(Categories),
+        ActionType = tostring(DetectionSource),
+        AccountName = "",
+        CommandLine = "",
+        Details = tostring(AdditionalFields)
+),
+(
+    SecurityAlert
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where tostring(CompromisedEntity) has HostShort
+        or tostring(Entities) has HostShort
+        or tostring(Entities) has RemoteIPFilter
+    | project
+        TimeGenerated,
+        TableName = "SecurityAlert",
+        DeviceName = tostring(CompromisedEntity),
+        RemoteIP = "",
+        RemoteUrl = "",
+        FileName = "",
+        EventType = tostring(AlertName),
+        ActionType = tostring(AlertSeverity),
+        AccountName = "",
+        CommandLine = "",
+        Details = tostring(Entities)
+),
+(
+    DeviceNetworkEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | where RemoteIP == RemoteIPFilter
+    | project
+        TimeGenerated,
+        TableName = "DeviceNetworkEvents",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = tostring(RemoteIP),
+        RemoteUrl = tostring(RemoteUrl),
+        FileName = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        AccountName = tostring(InitiatingProcessAccountName),
+        CommandLine = tostring(InitiatingProcessCommandLine),
+        Details = strcat(
+            "LocalIP=", tostring(LocalIP),
+            "; LocalIPType=", tostring(LocalIPType),
+            "; Protocol=", tostring(Protocol),
+            "; RemoteIPType=", tostring(RemoteIPType),
+            "; RemotePort=", tostring(RemotePort)
+        )
+),
+(
+    DeviceLogonEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | extend LocalSignin = todynamic(AdditionalFields)["IsLocalLogon"]
+    | project
+        TimeGenerated,
+        TableName = "DeviceLogonEvents",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = tostring(RemoteIP),
+        RemoteUrl = "",
+        FileName = "",
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        AccountName = tostring(AccountName),
+        CommandLine = "",
+        Details = strcat(
+            "Domain=", tostring(AccountDomain),
+            "; Protocol=", tostring(Protocol),
+            "; FailureReason=", tostring(FailureReason),
+            "; RemoteDeviceName=", tostring(RemoteDeviceName),
+            "; LocalSignin=", tostring(LocalSignin)
+        )
+),
+(
+    DeviceProcessEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | project
+        TimeGenerated,
+        TableName = "DeviceProcessEvents",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = "",
+        RemoteUrl = "",
+        FileName = tostring(FileName),
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        AccountName = tostring(InitiatingProcessAccountName),
+        CommandLine = tostring(ProcessCommandLine),
+        Details = strcat(
+            "FolderPath=", tostring(FolderPath),
+            "; SHA256=", tostring(SHA256),
+            "; InitiatingProcessFileName=", tostring(InitiatingProcessFileName),
+            "; InitiatingProcessCommandLine=", tostring(InitiatingProcessCommandLine),
+            "; ParentProcess=", tostring(InitiatingProcessParentFileName)
+        )
+),
+(
+    DeviceFileEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | project
+        TimeGenerated,
+        TableName = "DeviceFileEvents",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = "",
+        RemoteUrl = "",
+        FileName = tostring(FileName),
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        AccountName = tostring(InitiatingProcessAccountName),
+        CommandLine = tostring(InitiatingProcessCommandLine),
+        Details = strcat(
+            "FolderPath=", tostring(FolderPath),
+            "; SHA256=", tostring(SHA256),
+            "; PreviousFolderPath=", tostring(PreviousFolderPath),
+            "; PreviousFileName=", tostring(PreviousFileName),
+            "; InitiatingProcessFileName=", tostring(InitiatingProcessFileName)
+        )
+),
+(
+    DeviceEvents
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where DeviceName =~ Host or DeviceName =~ HostShort
+    | project
+        TimeGenerated,
+        TableName = "DeviceEvents",
+        DeviceName = tostring(DeviceName),
+        RemoteIP = "",
+        RemoteUrl = "",
+        FileName = tostring(FileName),
+        EventType = tostring(ActionType),
+        ActionType = tostring(ActionType),
+        AccountName = tostring(InitiatingProcessAccountName),
+        CommandLine = tostring(InitiatingProcessCommandLine),
+        Details = tostring(AdditionalFields)
+),
+(
+    SecurityEvent
+    | where TimeGenerated >= StartTime and TimeGenerated < EndTime
+    | where Computer has HostShort
+        or IpAddress == RemoteIPFilter
+    | project
+        TimeGenerated,
+        TableName = "SecurityEvent",
+        DeviceName = tostring(Computer),
+        RemoteIP = tostring(IpAddress),
+        RemoteUrl = "",
+        FileName = "",
+        EventType = tostring(EventID),
+        ActionType = tostring(Activity),
+        AccountName = tostring(AccountName),
+        CommandLine = tostring(column_ifexists("CommandLine", "")),
+        Details = tostring(column_ifexists("RenderedDescription", ""))
+)
+| sort by TimeGenerated asc

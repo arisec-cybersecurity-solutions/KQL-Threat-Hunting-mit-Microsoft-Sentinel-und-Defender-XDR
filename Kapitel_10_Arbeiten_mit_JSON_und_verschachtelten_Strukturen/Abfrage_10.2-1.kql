@@ -1,0 +1,6 @@
+// Abfrage 10.2-1: Ein dynamisches Objekt direkt mit dynamic() erzeugen
+// Kapitel 10, Abschnitt 10.2: Werte vom Typ dynamic erzeugen
+
+// Ein dynamisches Objekt direkt erzeugen
+let jsonObject = dynamic({"name": "John", "age": 30, "roles": ["admin", "user"]});
+print jsonObject

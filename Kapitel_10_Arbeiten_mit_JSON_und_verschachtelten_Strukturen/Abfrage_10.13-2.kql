@@ -1,0 +1,12 @@
+// Abfrage 10.13-2: Benutzerrollen und -berechtigungen analysieren
+// Kapitel 10, Abschnitt 10.13: Praktische Beispiele zu Kapitel 10
+
+// Zugewiesene Rollen je Benutzer sammeln und zählen
+AuditLogs
+| where OperationName has "Add"
+| extend TargetUser = tostring(TargetResources[0].userPrincipalName)
+| mv-expand Property = TargetResources[0].modifiedProperties
+| where Property.displayName == "Role.DisplayName"
+| extend RoleName = tostring(parse_json(Property.newValue))
+| summarize Roles = make_set(RoleName) by TargetUser
+| extend RoleCount = array_length(Roles)

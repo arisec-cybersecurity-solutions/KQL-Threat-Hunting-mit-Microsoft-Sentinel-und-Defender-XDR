@@ -1,0 +1,8 @@
+// Abfrage 9.5-2: Position eines Regex-Treffers im Dateinamen
+// Kapitel 9, Abschnitt 9.5: Suchen und Ersetzen
+
+// Position des .exe-Musters im Dateinamen ermitteln
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| extend MatchPosition = indexof_regex(FileName, "[a-zA-Z]+\\.exe$")
+| project TimeGenerated, DeviceName, FileName, MatchPosition

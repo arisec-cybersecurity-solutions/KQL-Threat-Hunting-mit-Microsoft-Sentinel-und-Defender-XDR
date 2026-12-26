@@ -1,0 +1,6 @@
+// Abfrage 6.2-5: Anmeldungen des aktuellen Monats mit startofmonth() und endofmonth()
+// Kapitel 6, Abschnitt 6.2: Wichtige Zeitfunktionen
+
+// Anmeldungen des aktuellen Monats
+SigninLogs
+| where TimeGenerated between (startofmonth(now()) .. endofmonth(now()))

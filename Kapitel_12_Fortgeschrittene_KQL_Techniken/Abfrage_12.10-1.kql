@@ -1,0 +1,77 @@
+// Abfrage 12.10-1: Erkennung von Lateral Movement mit fortgeschrittenen Techniken
+// Kapitel 12, Abschnitt 12.10: Praktische Beispiele zu Kapitel 12
+
+// Erkennung möglicher Lateral-Movement-Aktivitäten
+let timeRange = 30d;
+let processWindow = 5m;
+// 1) Erfolgreiche Netzwerk- und RDP-Anmeldungen
+let suspiciousLogons =
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+    | where EventID == 4624
+    | where LogonType in (3, 10)   // 3 = Network, 10 = RemoteInteractive (RDP)
+    | extend Account = strcat(tostring(TargetDomainName), "\\", tostring(TargetUserName))
+    | project
+        LogonTime = TimeGenerated,
+        SourceComputer = tostring(WorkstationName),
+        TargetComputer = tostring(Computer),
+        Account,
+        IpAddress = tostring(IpAddress),
+        LogonProcessName = tostring(LogonProcessName),
+        AuthenticationPackageName = tostring(AuthenticationPackageName);
+// 2) Auffällige Prozessstarts auf dem Zielsystem
+let suspiciousProcesses =
+    SecurityEvent
+    | where TimeGenerated > ago(timeRange)
+    | where EventID == 4688
+    // NewProcessName enthält den vollständigen Pfad,
+    // split() schneidet den Dateinamen heraus
+    | extend ProcessName = tostring(split(tostring(NewProcessName), "\\")[-1])
+    // in~ vergleicht unabhängig von Groß- und Kleinschreibung
+    | where ProcessName in~
+        ("cmd.exe","powershell.exe","psexec.exe",
+         "wmic.exe","mmc.exe","rundll32.exe")
+    | extend Account = strcat(tostring(SubjectDomainName), "\\", tostring(SubjectUserName))
+    | project
+        ProcessTime = TimeGenerated,
+        TargetComputer = tostring(Computer),
+        Account,
+        ProcessName,
+        NewProcessName,
+        // leer, solange die Befehlszeilen-Protokollierung nicht aktiviert ist
+        CommandLine = tostring(CommandLine),
+        // erst ab Windows 10 / Server 2016 befüllt
+        ParentProcessName = tostring(ParentProcessName);
+// 3) Korrelation:
+// Verdächtiger Prozessstart innerhalb von fünf Minuten
+// nach einer erfolgreichen Anmeldung auf demselben System
+let lateralMovement =
+    suspiciousLogons
+    | join kind=inner (suspiciousProcesses)
+        on TargetComputer, Account
+    | where ProcessTime between (LogonTime .. (LogonTime + processWindow))
+    | project
+        LogonTime,
+        ProcessTime,
+        Account,
+        SourceComputer,
+        TargetComputer,
+        IpAddress,
+        LogonProcessName,
+        AuthenticationPackageName,
+        ProcessName,
+        NewProcessName,
+        CommandLine,
+        ParentProcessName;
+// 4) Erkannte Bewegungen zwischen Systemen zusammenfassen
+lateralMovement
+| extend SourceTargetPair = strcat(SourceComputer, " -> ", TargetComputer)
+| summarize
+    PathCount = count(),
+    FirstSeen = min(LogonTime),
+    LastSeen = max(ProcessTime),
+    TimeSeries = make_list(LogonTime, 100),
+    Processes = make_set(ProcessName, 50),
+    CommandLines = make_set(CommandLine, 50)
+    by Account, SourceTargetPair
+| order by PathCount desc

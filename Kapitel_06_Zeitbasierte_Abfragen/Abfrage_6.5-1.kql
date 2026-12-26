@@ -1,0 +1,13 @@
+// Abfrage 6.5-1: Zeitkomponenten aus TimeGenerated extrahieren
+// Kapitel 6, Abschnitt 6.5: Extrahieren von Zeitkomponenten
+
+// Jahr, Monat, Tag, Stunde und Wochentag aus TimeGenerated lösen
+SigninLogs
+| extend
+    Year = getyear(TimeGenerated),
+    Month = getmonth(TimeGenerated),
+    Day = dayofmonth(TimeGenerated),
+    Hour = hourofday(TimeGenerated),
+    DayOfWeek = dayofweek(TimeGenerated) // Sonntag = 0, Montag = 1, …
+| project TimeGenerated, Year, Month, Day, Hour, DayOfWeek
+| take 10

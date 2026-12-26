@@ -1,0 +1,11 @@
+// Abfrage 9.12-2: Einen Dateipfad in seine Komponenten zerlegen
+// Kapitel 9, Abschnitt 9.12: Aufteilen von Zeichenketten
+
+// Aufteilen eines Pfads in seine Komponenten
+SecurityEvent
+| where EventID == 4663 // Dateizugriff
+| extend PathComponents = split(ObjectName, "\\")
+| extend
+    Drive = tostring(PathComponents[0]),
+    FileName = tostring(PathComponents[-1]) // Letztes Element
+| project TimeGenerated, Account, ObjectName, Drive, FileName

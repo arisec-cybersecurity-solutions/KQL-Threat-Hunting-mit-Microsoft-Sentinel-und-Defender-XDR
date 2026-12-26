@@ -1,0 +1,7 @@
+// Abfrage 10.2-3: todynamic() als Alias für parse_json()
+// Kapitel 10, Abschnitt 10.2: Werte vom Typ dynamic erzeugen
+
+// JSON-String mit todynamic() auspacken
+let jsonString = '{"name": "John", "age": 30, "roles": ["admin", "user"]}';
+let anotherParsedJson = todynamic(jsonString);
+print anotherParsedJson

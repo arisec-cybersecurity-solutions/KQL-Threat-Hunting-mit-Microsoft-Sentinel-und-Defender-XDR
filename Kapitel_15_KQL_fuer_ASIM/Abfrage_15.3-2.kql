@@ -1,0 +1,6 @@
+// Abfrage 15.3-2: Netzwerksitzungen über den quellspezifischen Parser für Microsoft 365 Defender
+// Kapitel 15, Abschnitt 15.3: ASIM-Parser und ihre Verwendung
+
+// Verwendung eines quellspezifischen Parsers für Netzwerksitzungen aus Microsoft 365 Defender
+_ASim_NetworkSession_Microsoft365DefenderV04()
+| where Dvc == "win11"

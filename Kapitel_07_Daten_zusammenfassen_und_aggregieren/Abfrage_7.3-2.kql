@@ -1,0 +1,13 @@
+// Abfrage 7.3-2: Standardabweichung der täglichen Anmeldungen (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.3: Statistische Funktionen
+
+// Standardabweichung der täglichen Anmeldungen
+SigninLogs
+| where TimeGenerated > ago(30d)
+| summarize LoginCount = count() by UserPrincipalName, bin(TimeGenerated, 1d)
+| summarize
+    AvgDailyLogins = avg(LoginCount),
+    StdevDailyLogins = stdev(LoginCount)
+by UserPrincipalName
+| where StdevDailyLogins > 5
+| sort by StdevDailyLogins desc

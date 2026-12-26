@@ -1,0 +1,10 @@
+// Abfrage 12.3-1: Tabellenvariable mit let: die zehn Konten mit den meisten Fehlanmeldungen
+// Kapitel 12, Abschnitt 12.3: Tabellenvariablen mit let
+
+// Definition einer Tabellenvariable
+let failedLogins = SecurityEvent
+| where TimeGenerated > ago(10d)
+| where EventID == 4625 // Fehlgeschlagene Anmeldungen
+| summarize FailedLoginCount = count() by Account
+| top 10 by FailedLoginCount;
+failedLogins

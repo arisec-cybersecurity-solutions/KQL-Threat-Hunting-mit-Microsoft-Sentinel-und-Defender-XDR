@@ -1,0 +1,19 @@
+// Abfrage 11.4-1: Übersicht über Sicherheitswarnungen nach Produkt und Schweregrad
+// Kapitel 11, Abschnitt 11.4: Visualisierung in Microsoft-Sentinel-Workbooks
+
+// Übersicht über Sicherheitswarnungen nach Produkt und Schweregrad
+SecurityAlert
+| where TimeGenerated > ago(30d)
+| summarize AlertCount = count() by ProductName, AlertSeverity
+| extend AlertSeverityOrder = case(
+AlertSeverity == "High", 1,
+AlertSeverity == "Medium", 2,
+AlertSeverity == "Low", 3,
+AlertSeverity == "Informational", 4,
+5)
+| sort by ProductName asc, AlertSeverityOrder asc
+| render piechart with (
+kind = stacked,
+xcolumn = ProductName,
+series = AlertSeverity
+)

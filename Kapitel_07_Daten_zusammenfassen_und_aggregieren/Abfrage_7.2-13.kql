@@ -1,0 +1,18 @@
+// Abfrage 7.2-13: Mehrere Aggregationen kombiniert – Password Spraying aufspüren (Tabelle SigninLogs)
+// Kapitel 7, Abschnitt 7.2: Häufig verwendete Aggregationsfunktionen
+
+// Password Spraying: eine IP, viele Konten (7 Tage)
+SigninLogs
+| where TimeGenerated > ago(7d)
+| where ResultType == "50126"  // ungültige Anmeldedaten
+| summarize
+    FailedSignins  = count(),
+    TargetAccounts = dcount(UserPrincipalName),
+    FirstSeen      = min(TimeGenerated),
+    LastSeen       = max(TimeGenerated),
+    SampleAccounts = make_set(UserPrincipalName, 10)
+    by IPAddress
+| where TargetAccounts >= 10
+| extend AttemptsPerAccount =
+    round(todouble(FailedSignins) / TargetAccounts, 1)
+| sort by TargetAccounts desc

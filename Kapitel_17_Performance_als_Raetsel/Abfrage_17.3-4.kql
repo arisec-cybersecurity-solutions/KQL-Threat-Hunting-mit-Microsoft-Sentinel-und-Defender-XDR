@@ -1,0 +1,12 @@
+// Abfrage 17.3-4: Rätsel 4, Varianten A und B
+// Kapitel 17, Abschnitt 17.3: Vier Rätsel zum Üben
+
+// Variante A
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where ProcessCommandLine contains "mimikatz"
+
+// Variante B
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where ProcessCommandLine has "mimikatz"

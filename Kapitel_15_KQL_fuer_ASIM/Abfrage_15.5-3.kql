@@ -1,0 +1,36 @@
+// Abfrage 15.5-3: Ausgehende Verbindungen eines Domain Controllers gegen eine Portbaseline prüfen
+// Kapitel 15, Abschnitt 15.5: Praktische Anwendungsfälle für ASIM mit KQL
+
+// Erkennung ungewöhnlicher ausgehender Zielports mit ASIM
+let CommonPorts =
+materialize(
+    _Im_NetworkSession
+    | where TimeGenerated between (ago(7d) .. ago(1d))
+    | where isnotempty(DstIpAddr)
+    | where isnotempty(DstPortNumber)
+    | where not(ipv4_is_private(DstIpAddr))
+    | summarize PortUsage=count() by DstPortNumber
+    | top 20 by PortUsage desc
+    | project DstPortNumber
+);
+_Im_NetworkSession
+| where TimeGenerated > ago(1d)
+| where EventResult == "Success"
+| where isnotempty(DstIpAddr)
+| where isnotempty(DstPortNumber)
+| where not(ipv4_is_private(DstIpAddr))
+| where SrcHostname =~ "dc01"
+| where DstPortNumber !in (CommonPorts)
+| summarize
+    SessionCount = count(),
+    DestinationIPs = make_set(DstIpAddr, 50),
+    DestinationPorts = make_set(DstPortNumber, 20)
+    by SrcIpAddr, SrcHostname
+| where SessionCount > 5
+| project
+    SourceIP = SrcIpAddr,
+    SourceHost = SrcHostname,
+    SessionCount,
+    DestinationPorts,
+    DestinationIPs
+| sort by SessionCount desc

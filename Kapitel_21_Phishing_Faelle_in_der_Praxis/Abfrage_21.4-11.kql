@@ -1,0 +1,25 @@
+// Abfrage 21.4-11: Phishing-Simulation 2 – Ausgelöste Microsoft-Defender-Alerts suchen
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Alarm-Evidenzen von Microsoft Defender für das betroffene Gerät
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+AlertEvidence
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| project
+    Timestamp,
+    AlertId,
+    Title,
+    EntityType,
+    EvidenceRole,
+    DeviceName,
+    AccountUpn,
+    FileName,
+    SHA1,
+    SHA256,
+    RemoteUrl,
+    RemoteIP
+| order by Timestamp asc

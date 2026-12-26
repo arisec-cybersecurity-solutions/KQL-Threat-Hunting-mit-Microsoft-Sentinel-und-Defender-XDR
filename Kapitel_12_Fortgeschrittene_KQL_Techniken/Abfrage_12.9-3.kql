@@ -1,0 +1,8 @@
+// Abfrage 12.9-3: parse_user_agent: Browser-Informationen aus dem User-Agent lesen
+// Kapitel 12, Abschnitt 12.9: Spezialisierte Parser-Funktionen
+
+// Analyse von Browser-Informationen
+SigninLogs
+| where TimeGenerated > ago(1d)
+| extend UserAgentDetail = parse_user_agent(UserAgent, "browser")
+| project UserAgentDetail

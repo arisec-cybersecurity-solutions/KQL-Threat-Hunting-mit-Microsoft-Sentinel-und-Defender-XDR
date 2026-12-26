@@ -1,0 +1,7 @@
+// Abfrage 7.1-1: Gesamtzahl der Ereignisse eines Tages (Tabelle SecurityEvent)
+// Kapitel 7, Abschnitt 7.1: Der summarize-Operator
+
+// Anzahl aller Windows-Sicherheitsereignisse des letzten Tages
+SecurityEvent
+| where TimeGenerated > ago(1d)
+| summarize count()

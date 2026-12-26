@@ -1,0 +1,9 @@
+// Abfrage 10.9-2: Alle Spalten einer Zeile mit pack_all() in ein JSON-Objekt schreiben
+// Kapitel 10, Abschnitt 10.9: Erstellen und Manipulieren von JSON-Strukturen
+
+// Packen aller Spalten in ein JSON-Objekt
+SecurityEvent
+| where EventID == 4624
+| take 1
+| extend AllProperties = pack_all()
+| project AllProperties

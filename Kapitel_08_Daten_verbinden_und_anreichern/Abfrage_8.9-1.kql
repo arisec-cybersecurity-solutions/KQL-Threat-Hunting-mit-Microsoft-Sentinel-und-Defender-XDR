@@ -1,0 +1,17 @@
+// Abfrage 8.9-1: Erkennung von Pass-the-Hash-Angriffen
+// Kapitel 8, Abschnitt 8.9: Praxisbeispiele zu Kapitel 8
+
+ // Erkennung potenzieller Pass-the-Hash-Angriffe
+let compromisedAccounts =
+SecurityEvent
+| where TimeGenerated > ago(10d)
+| where EventID == 4624 // Erfolgreiche Anmeldung
+| where LogonType == 3 // Netzwerkanmeldung
+| where AuthenticationPackageName == "NTLM"
+| summarize by TargetAccount;
+SecurityEvent
+| where TimeGenerated > ago(10d)
+| where EventID == 4624
+| where LogonType == 9 // NewCredentials-Anmeldung
+| where TargetAccount in (compromisedAccounts)
+| project TimeGenerated, Computer, TargetAccount, LogonType, IpAddress

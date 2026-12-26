@@ -1,0 +1,7 @@
+// Abfrage 24.1-5: Datei-Ereignisse des betroffenen Hosts abfragen (DeviceFileEvents)
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Datei-Ereignisse des Hosts win11
+DeviceFileEvents
+| where TimeGenerated > ago(1d)
+| where DeviceName contains "win11"

@@ -1,0 +1,6 @@
+// Abfrage 15.1-2: Prozesserstellung über den ASIM-Parser für Security-Event-Daten abfragen
+// Kapitel 15, Abschnitt 15.1: Grundlagen des Advanced Security Information Model (ASIM)
+
+// lsass.exe-Prozessstarts über den ASIM-Parser (SecurityEvent)
+_Im_ProcessCreate_MicrosoftSecurityEventsV02()
+| where TargetProcessName == "C:\\Windows\\System32\\lsass.exe"

@@ -1,0 +1,10 @@
+// Abfrage 12.2-2: Mehrere let-Variablen: auf eine Liste kritischer Event-IDs filtern
+// Kapitel 12, Abschnitt 12.2: Einfache Variablendefinitionen
+
+// Definition mehrerer Variablen
+let timeRange = 7d;
+let criticalEventIDs = dynamic([4624, 4625, 4648, 4719]);
+SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| where EventID in (criticalEventIDs)
+| summarize count() by EventID

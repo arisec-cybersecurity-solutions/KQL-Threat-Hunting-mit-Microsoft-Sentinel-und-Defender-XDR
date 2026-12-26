@@ -1,0 +1,6 @@
+// Abfrage 4.3-1: Spalten und Datentypen einer Tabelle mit getschema anzeigen
+// Kapitel 4, Abschnitt 4.3: Zugriff auf Tabellenschema und -metadaten
+
+// Spalten und Datentypen der Tabelle SigninLogs anzeigen
+SigninLogs
+| getschema

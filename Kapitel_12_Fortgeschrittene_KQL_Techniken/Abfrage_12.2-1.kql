@@ -1,0 +1,8 @@
+// Abfrage 12.2-1: Einfache let-Variable: Ereignisse der letzten sieben Tage nach EventID zählen
+// Kapitel 12, Abschnitt 12.2: Einfache Variablendefinitionen
+
+// Definition einer einfachen Variable
+let timeRange = 7d;
+SecurityEvent
+| where TimeGenerated > ago(timeRange)
+| summarize count() by EventID

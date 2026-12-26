@@ -1,0 +1,8 @@
+// Abfrage 9.5-3: Domänenpräfix in Kontonamen ersetzen
+// Kapitel 9, Abschnitt 9.5: Suchen und Ersetzen
+
+// Ersetzen von Domänennamen in Kontonamen
+SecurityEvent
+| where Account contains "ARI-LAB01"
+| extend CleanAccount = replace_regex(Account, @"ARI-LAB01\\", @"ari-sec.de\\")
+| project Account, CleanAccount

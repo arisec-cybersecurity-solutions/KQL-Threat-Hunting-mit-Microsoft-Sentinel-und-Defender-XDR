@@ -1,0 +1,11 @@
+// Kapitel 10: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// Verwendung von bag_has_key() zur Prüfung, ob ein Schlüssel existiert
+SigninLogs
+| extend LocationDetails = todynamic(LocationDetails)
+| project
+    TimeGenerated,
+    UserPrincipalName,
+    HasCity = bag_has_key(LocationDetails, "city"),
+    City = iff(bag_has_key(LocationDetails, "city"), tostring(LocationDetails.city), "Unknown")

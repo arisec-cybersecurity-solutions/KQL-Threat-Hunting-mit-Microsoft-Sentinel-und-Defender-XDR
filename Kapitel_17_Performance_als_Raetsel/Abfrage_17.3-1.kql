@@ -1,0 +1,15 @@
+// Abfrage 17.3-1: Rätsel 1, Varianten A und B
+// Kapitel 17, Abschnitt 17.3: Vier Rätsel zum Üben
+
+// Variante A
+let Verdaechtig = datatable(IP: string) ["203.0.113.10", "203.0.113.20"];
+SigninLogs
+| where TimeGenerated > ago(30d)
+| join kind=inner Verdaechtig on $left.IPAddress == $right.IP
+| project-away IP
+
+// Variante B
+let Verdaechtig = dynamic(["203.0.113.20", "203.0.113.10"]);
+SigninLogs
+| where TimeGenerated > ago(30d)
+| where IPAddress in (Verdaechtig)

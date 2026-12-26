@@ -1,0 +1,14 @@
+// Abfrage 11.2-2: Anmeldeversuche nach Status als getrennte Serien
+// Kapitel 11, Abschnitt 11.2: Anpassen von Visualisierungen
+
+// Erfolgreiche und fehlgeschlagene Anmeldungen als zwei Linien
+SecurityEvent
+| where TimeGenerated > ago(7d)
+| where EventID in (4624, 4625)
+| extend LoginStatus = iff(EventID == 4624, "Erfolgreich", "Fehlgeschlagen")
+| summarize LoginCount = count() by bin(TimeGenerated, 1h), LoginStatus
+| render timechart with (
+    series = LoginStatus,
+    ymin = 0,
+    title = "Anmeldeversuche (Erfolgreich vs Fehlgeschlagen)"
+)

@@ -1,0 +1,10 @@
+// Abfrage 5.9-1: UPN in Benutzername und Domäne zerlegen und Admin-Konten markieren
+// Kapitel 5, Abschnitt 5.9: String-Transformationen
+
+// UPN in Benutzername und Domäne trennen, Admins markieren
+SigninLogs
+| extend
+    UpperUser = toupper(UserPrincipalName),
+    UserDomain = tostring(split(UserPrincipalName, "@")[1]),
+    UserName = tostring(split(UserPrincipalName, "@")[0]),
+    IsAdminUser = UserPrincipalName contains "admin"

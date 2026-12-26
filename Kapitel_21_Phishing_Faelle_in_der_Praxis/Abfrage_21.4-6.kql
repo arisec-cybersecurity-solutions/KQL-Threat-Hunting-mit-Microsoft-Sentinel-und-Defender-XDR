@@ -1,0 +1,27 @@
+// Abfrage 21.4-6: Phishing-Simulation 2 – Prüfen, ob das Dokument bearbeitet, umbenannt oder als Kopie gespeichert wurde
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Von WINWORD.EXE geänderte oder erstellte docx-Dateien
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 1h;
+let InvestigationEnd = AttachmentOpened + 6h;
+DeviceFileEvents
+| where Timestamp between (InvestigationStart .. InvestigationEnd)
+| where DeviceName =~ AffectedDevice
+| where InitiatingProcessFileName =~ "WINWORD.EXE"
+| where FileName endswith ".docx"
+| project
+    Timestamp,
+    DeviceName,
+    ActionType,
+    FileName,
+    FolderPath,
+    PreviousFileName,
+    PreviousFolderPath,
+    FileSize,
+    SHA1,
+    SHA256,
+    InitiatingProcessAccountUpn,
+    InitiatingProcessCommandLine
+| order by Timestamp asc

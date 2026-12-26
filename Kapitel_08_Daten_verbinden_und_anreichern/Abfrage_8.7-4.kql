@@ -1,0 +1,7 @@
+// Abfrage 8.7-4: Anmeldetabellen per Platzhalter vergleichen
+// Kapitel 8, Abschnitt 8.7: Identifizieren der Quelltabelle mit withsource
+
+// Alle Entra-ID-Anmeldetabellen im Vergleich (1 Tag)
+union withsource = TableName SigninLogs, AAD*SignInLogs
+| where TimeGenerated > ago(1d)
+| summarize SignIns = count() by TableName

@@ -1,0 +1,9 @@
+// Abfrage 24.1-2: PowerShell-Ausführungen auf das Admin-Konto eingrenzen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// PowerShell-Ausführungen auf win11 auf Konto admin eingrenzen
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where DeviceName contains "win11.ari-lab01.de"
+| where InitiatingProcessFileName == @"powershell.exe"
+| where AccountName == @"admin"

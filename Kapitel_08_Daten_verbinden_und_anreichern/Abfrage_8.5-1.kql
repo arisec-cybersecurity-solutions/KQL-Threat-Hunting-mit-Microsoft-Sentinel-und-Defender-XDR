@@ -1,0 +1,7 @@
+// Abfrage 8.5-1: Anmeldeereignisse aus zwei Quellen kombinieren
+// Kapitel 8, Abschnitt 8.5: union-Operator für Tabellenkombination
+
+// Interaktive und nicht interaktive Anmeldungen (10 Tage)
+union SigninLogs, AADNonInteractiveUserSignInLogs
+| where TimeGenerated > ago(10d)
+| where UserPrincipalName contains "ari"

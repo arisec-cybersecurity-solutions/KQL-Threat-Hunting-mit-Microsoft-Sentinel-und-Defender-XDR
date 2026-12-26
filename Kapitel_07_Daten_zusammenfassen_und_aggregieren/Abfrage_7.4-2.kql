@@ -1,0 +1,17 @@
+// Abfrage 7.4-2: Erkennung von Brute-Force-Angriffen (Tabelle SecurityEvent)
+// Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
+
+// Brute Force je Computer: viele Fehlanmeldungen (4625)
+SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4625 // Fehlgeschlagene Anmeldungen
+| summarize
+    FailedLoginCount = count(),
+    FirstFailure = min(TimeGenerated),
+    LastFailure = max(TimeGenerated),
+    TargetAccounts = make_set(TargetAccount)
+  by Computer
+| where FailedLoginCount > 20
+| extend TimeDuration = LastFailure - FirstFailure
+| where TimeDuration < 1h // Hohe Anzahl von Fehlversuchen in kurzer Zeit
+| sort by FailedLoginCount desc

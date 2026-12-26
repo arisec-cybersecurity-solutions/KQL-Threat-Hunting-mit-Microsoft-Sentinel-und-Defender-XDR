@@ -1,0 +1,7 @@
+// Abfrage 9.5-1: Die Position des @-Zeichens bestimmen
+// Kapitel 9, Abschnitt 9.5: Suchen und Ersetzen
+
+// Finden der Position des @-Zeichens in einer E-Mail-Adresse
+SigninLogs
+| extend AtPosition = indexof(UserPrincipalName, "@")
+| project UserPrincipalName, AtPosition

@@ -1,0 +1,42 @@
+// Abfrage 24.1-15: Alle gängigen Lösch-Methoden in einer Abfrage prüfen
+// Kapitel 24, Abschnitt 24.1: Eigenes Skript für die Verschlüsselung mehrerer Dateien ohne Incident
+
+// Alle gängigen Lösch-Befehle in AdditionalFields (1 Tag)
+DeviceEvents
+| where Timestamp > ago(1d)
+| where isnotempty(AdditionalFields)
+| extend AF = todynamic(AdditionalFields)
+| extend AdditionalFields_Command = tostring(AF["Command"])
+| where AdditionalFields_Command has_any (
+    "del",
+    "erase",
+    "rm",
+    "ri",
+    "rd",
+    "rmdir",
+    "Remove-Item",
+    "Remove-ItemSafe",
+    "-Recurse",
+    "-Force",
+    "-LiteralPath",
+    "-Path",
+    "System.IO.File",
+    "System.IO.Directory",
+    "Delete(",
+    "cmd /c del",
+    "cmd.exe /c del",
+    "cmd /c rmdir",
+    "cmd.exe /c rmdir",
+    "robocopy",
+    "/MIR",
+    "sdelete"
+)
+| project Timestamp,
+          ActionType,
+          DeviceName,
+          InitiatingProcessAccountName,
+          AdditionalFields_Command,
+          InitiatingProcessFileName,
+          InitiatingProcessCommandLine,
+          AdditionalFields
+| order by Timestamp desc

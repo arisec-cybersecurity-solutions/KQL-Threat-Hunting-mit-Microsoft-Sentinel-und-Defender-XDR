@@ -1,0 +1,5 @@
+// Abfrage 4.1-1: Alle Zeilen der Tabelle SigninLogs abrufen
+// Kapitel 4, Abschnitt 4.1: Grundlegende Tabellenreferenz
+
+// Alle Zeilen der Tabelle SigninLogs abrufen
+SigninLogs

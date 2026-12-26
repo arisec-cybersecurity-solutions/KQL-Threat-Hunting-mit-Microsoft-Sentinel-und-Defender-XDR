@@ -1,0 +1,10 @@
+// Abfrage 21.4-1: Phishing-Simulation 2 – Gemeinsame Variablen für die weitere Untersuchung definieren
+// Kapitel 21, Abschnitt 21.4: Im Detail erklärt: Was nach dem Öffnen des Anhangs geschah
+
+// Variablen: Hash, Gerät und Untersuchungszeitraum festlegen
+let AttachmentSHA256 =
+"7bd38b4fcaf9fb076cd7ece2388380c1958a46be52d2bb9475e08d302590e28c";
+let AffectedDevice = "win11.ari-lab01.de";
+let AttachmentOpened = datetime(2026-07-12 09:54:43);
+let InvestigationStart = AttachmentOpened - 10m;
+let InvestigationEnd = AttachmentOpened + 30m;

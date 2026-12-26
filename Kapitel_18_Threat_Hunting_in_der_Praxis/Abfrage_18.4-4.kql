@@ -1,0 +1,18 @@
+// Abfrage 18.4-4: Anmeldungen, die den Stundendurchschnitt eines Benutzers um das Dreifache übersteigen
+// Kapitel 18, Abschnitt 18.4: KQL-Abfragen nach Hunting-Methode
+
+// Stunden mit über dreimal so vielen Anmeldungen wie üblich
+let baseline =
+    SigninLogs
+    | where TimeGenerated > ago(30d)
+    | summarize SigninsPerHour = count() by UserPrincipalName, bin(TimeGenerated, 1h)
+    | summarize AvgSigninsPerHour = avg(SigninsPerHour) by UserPrincipalName;
+let current =
+    SigninLogs
+    | where TimeGenerated > ago(30d)
+    | summarize CurrentSignins = count() by UserPrincipalName, bin(TimeGenerated, 1h);
+current
+| join kind=inner (baseline) on UserPrincipalName
+| where CurrentSignins > AvgSigninsPerHour * 3
+| project TimeGenerated, UserPrincipalName, CurrentSignins, AvgSigninsPerHour
+| order by CurrentSignins desc

@@ -1,0 +1,10 @@
+// Abfrage 11.1-4: Balkendiagramm der zehn Konten mit den meisten fehlgeschlagenen Anmeldungen
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// Balkendiagramm: Top 10 Konten mit den meisten fehlgeschlagenen Anmeldungen
+SecurityEvent
+| where TimeGenerated > ago(7d)
+| where EventID == 4625 // Fehlgeschlagene Anmeldungen
+| summarize FailedLogins = count() by Account
+| top 10 by FailedLogins
+| render barchart

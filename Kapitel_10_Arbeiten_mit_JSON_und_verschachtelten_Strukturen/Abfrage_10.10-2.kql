@@ -1,0 +1,8 @@
+// Abfrage 10.10-2: Gemeinsame Elemente zweier Arrays mit set_intersect() finden
+// Kapitel 10, Abschnitt 10.10: Mengen vergleichen mit set_union(), set_intersect() und set_difference()
+
+//Gemeinsame Array-Elemente ermitteln
+let arr1 = dynamic(["Deutschland", "ist ein", "wunderschönes Land"]);
+let arr2 = dynamic(["Spanien", "ist auch", "ein", "wunderschönes Land"]);
+let commonElements = set_intersect(arr1, arr2);
+print commonElements

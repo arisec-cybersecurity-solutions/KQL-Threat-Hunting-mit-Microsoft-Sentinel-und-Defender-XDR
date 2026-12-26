@@ -1,0 +1,8 @@
+// Abfrage 5.5-2: Mehrspaltige Sortierung nach Land und Zeit
+// Kapitel 5, Abschnitt 5.5: Sortieren und begrenzen mit sort by, take, top und distinct
+
+// Anmeldungen der letzten 8 Stunden: Länder von A bis Z, je Land neueste zuerst
+SigninLogs
+| where TimeGenerated > ago(8h)
+| project Location, TimeGenerated, UserPrincipalName
+| sort by Location asc, TimeGenerated desc

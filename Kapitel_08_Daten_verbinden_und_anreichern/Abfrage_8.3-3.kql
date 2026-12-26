@@ -1,0 +1,16 @@
+// Abfrage 8.3-3: Spaltenkonflikte mit project auflösen
+// Kapitel 8, Abschnitt 8.3: Verbindungstypen (JoinType)
+
+// Anmeldungen mit Abteilung, Position und Land anreichern
+SigninLogs
+| where TimeGenerated > ago(1d)
+| project SigninTime = TimeGenerated, UserPrincipalName, IPAddress,
+ResultType
+| join kind=inner (
+IdentityInfo
+| where TimeGenerated > ago(7d)
+| summarize arg_max(TimeGenerated, *) by AccountUpn
+| project AccountUpn, Department, JobTitle, Country
+) on $left.UserPrincipalName == $right.AccountUpn
+| project SigninTime, UserPrincipalName, IPAddress, ResultType,
+Department, JobTitle, Country

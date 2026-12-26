@@ -1,0 +1,22 @@
+// Abfrage 17.3-2: Rätsel 2, Varianten A und B
+// Kapitel 17, Abschnitt 17.3: Vier Rätsel zum Üben
+
+// Variante A
+DeviceProcessEvents
+| where TimeGenerated > ago(1d) and FileName =~ "powershell.exe"
+| project DeviceId, ProcessId, DeviceName, ProcessCommandLine
+| join kind=inner (
+    DeviceNetworkEvents
+    | where TimeGenerated > ago(1d)
+    | project DeviceId, InitiatingProcessId, RemoteIP, RemoteUrl
+  ) on DeviceId, $left.ProcessId == $right.InitiatingProcessId
+| project DeviceName, ProcessCommandLine, RemoteIP, RemoteUrl
+
+// Variante B
+DeviceProcessEvents
+| where TimeGenerated > ago(1d) and FileName =~ "powershell.exe"
+| join kind=inner (
+    DeviceNetworkEvents
+    | where TimeGenerated > ago(1d)
+  ) on DeviceId, $left.ProcessId == $right.InitiatingProcessId
+| project DeviceName, ProcessCommandLine, RemoteIP, RemoteUrl

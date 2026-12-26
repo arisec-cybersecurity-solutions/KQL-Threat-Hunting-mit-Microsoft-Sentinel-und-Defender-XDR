@@ -1,0 +1,11 @@
+// Kapitel 9: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// PowerShell-Aktivität des Kontos ari
+DeviceEvents
+| where TimeGenerated > ago(7d)
+| where InitiatingProcessFileName contains "power" and AccountName has "ari"
+
+// Dieselbe Abfrage mit verneinten Operatoren
+DeviceEvents
+| where InitiatingProcessFileName !contains "power" or InitiatingProcessFileName !endswith ".exe" or InitiatingProcessCommandLine !startswith "com" or AccountName !has "ari"

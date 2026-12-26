@@ -1,0 +1,9 @@
+// Abfrage 10.7-1: Array-Elemente über die Indexnotation auslesen
+// Kapitel 10, Abschnitt 10.7: Arbeiten mit Arrays
+
+// Array-Elemente über ihre Position auslesen
+let userRoles = dynamic(["admin", "developer", "tester"]);
+print
+FirstRole = userRoles[0],
+SecondRole = userRoles[1],
+LastRole = userRoles[-1]; // Negativer Index für das letzte Element

@@ -1,0 +1,9 @@
+// Abfrage 24.2-2: Remote-Angriffe – Angreifer-IP finden
+// Kapitel 24, Abschnitt 24.2: Cyberangriffe über VMs und Remote-Zugänge
+
+//Netzwerkaktivitäten
+DeviceNetworkEvents
+| where DeviceName contains "win11"
+| where RemoteIP == "10.0.0.54"
+| project TimeGenerated, ActionType, InitiatingProcessAccountName, InitiatingProcessCommandLine,
+  LocalIP, LocalIPType, Protocol, RemoteIP, RemoteIPType, RemotePort, RemoteUrl

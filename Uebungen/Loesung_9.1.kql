@@ -1,0 +1,10 @@
+// Übung 9.1: Welche IP-Adressen stehen in den Befehlszeilen von cmd.exe und powershell.exe,
+// und auf wie vielen Geräten tauchen sie auf?
+
+DeviceProcessEvents
+| where TimeGenerated > ago(7d)
+| where FileName in~ ("cmd.exe", "powershell.exe")
+| extend IP = extract(@"\b(\d{1,3}(?:\.\d{1,3}){3})\b", 1, ProcessCommandLine)
+| where isnotempty(IP)
+| summarize Aufrufe = count(), Devices = dcount(DeviceId) by IP
+| sort by Aufrufe desc

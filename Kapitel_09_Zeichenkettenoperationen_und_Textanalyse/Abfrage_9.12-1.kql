@@ -1,0 +1,6 @@
+// Abfrage 9.12-1: Eine kommagetrennte Liste in ein Array aufteilen
+// Kapitel 9, Abschnitt 9.12: Aufteilen von Zeichenketten
+
+// Aufteilen einer durch Kommas getrennten Liste
+let TagList = "security,windows,authentication,failure";
+print Tags = split(TagList, ",")

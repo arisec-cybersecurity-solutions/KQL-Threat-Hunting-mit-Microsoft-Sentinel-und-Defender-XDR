@@ -1,0 +1,17 @@
+// Abfrage 18.4-6: Dieselbe Suche über DeviceLogonEvents aus Defender for Endpoint
+// Kapitel 18, Abschnitt 18.4: KQL-Abfragen nach Hunting-Methode
+
+// Dieselbe Suche in DeviceLogonEvents (Defender for Endpoint)
+let CriticalAssets = dynamic(["DC01", "DC02"]);
+DeviceLogonEvents
+| where Timestamp > ago(24h)
+| where ActionType == "LogonSuccess"
+| where DeviceName has_any (CriticalAssets)
+| where LogonType !in ("Network", "Service")
+| project Timestamp,
+          DeviceName,
+          AccountName,
+          LogonType,
+          RemoteIP,
+          InitiatingProcessFileName
+| order by Timestamp desc

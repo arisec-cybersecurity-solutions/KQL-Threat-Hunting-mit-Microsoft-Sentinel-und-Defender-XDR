@@ -1,0 +1,8 @@
+// Abfrage 6.8-2: Anmeldungen pro Stunde als Zeitdiagramm rendern
+// Kapitel 6, Abschnitt 6.8: Zeitbasierte Aggregationen
+
+// Anmeldungen pro Stunde als Zeitdiagramm
+SigninLogs
+| where TimeGenerated > ago(10d)
+| summarize LoginCount = count() by bin(TimeGenerated, 1h)
+| render timechart

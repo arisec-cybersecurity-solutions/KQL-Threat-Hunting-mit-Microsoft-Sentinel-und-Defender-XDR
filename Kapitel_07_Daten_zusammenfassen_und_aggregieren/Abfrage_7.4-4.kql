@@ -1,0 +1,15 @@
+// Abfrage 7.4-4: Erkennung von Lateral Movement (Hosts)
+// Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
+
+// Konten mit Netzwerk- oder RDP-Anmeldungen an mehr als 5 Hosts
+SecurityEvent
+| where TimeGenerated > ago(1d)
+| where EventID == 4624 // Erfolgreiche Anmeldungen
+| where LogonType in (3, 10) // Netzwerk- und RemoteInteractive-Anmeldungen
+| summarize
+    LoginCount = count(),
+    Computers = make_set(Computer),
+    ComputerCount = dcount(Computer)
+  by Account
+| where ComputerCount > 5
+| sort by ComputerCount desc

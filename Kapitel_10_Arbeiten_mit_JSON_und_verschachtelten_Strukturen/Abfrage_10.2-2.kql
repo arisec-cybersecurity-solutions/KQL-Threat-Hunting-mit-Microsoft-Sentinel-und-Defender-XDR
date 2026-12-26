@@ -1,0 +1,7 @@
+// Abfrage 10.2-2: Einen JSON-String mit parse_json() auspacken und einzelne Felder lesen
+// Kapitel 10, Abschnitt 10.2: Werte vom Typ dynamic erzeugen
+
+// JSON-String auspacken und einzelne Felder lesen
+let jsonString = '{"name": "John", "age": 30, "roles": ["admin", "user"]}';
+let parsedJson = parse_json(jsonString);
+print Name = parsedJson.name, Age = parsedJson.age, FirstRole = parsedJson.roles[0]

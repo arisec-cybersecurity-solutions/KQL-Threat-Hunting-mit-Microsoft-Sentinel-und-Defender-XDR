@@ -1,0 +1,12 @@
+// Kapitel 15: Abfragen, die im Buch keine eigene Nummer haben
+// Markiere immer nur eine Abfrage und führe sie dann aus.
+
+// Ohne ASIM: Authentifizierung aus drei Tabellen zusammensuchen
+SigninLogs
+| union SecurityEvent
+| union DeviceLogonEvents
+
+// Mit ASIM: nicht erfolgreiche Anmeldungen je Zielkonto
+_Im_Authentication
+| where EventResult != "Success"
+| summarize count() by TargetUsername

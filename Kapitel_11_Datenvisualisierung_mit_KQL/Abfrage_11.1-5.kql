@@ -1,0 +1,9 @@
+// Abfrage 11.1-5: Säulendiagramm der häufigsten Befehlszeilen des Kontos root
+// Kapitel 11, Abschnitt 11.1: Das passende Diagramm für deine Frage
+
+// Top 20 Befehlszeilen des Kontos root als Säulendiagramm
+DeviceProcessEvents
+| where AccountName == "root"
+| summarize CommandCount = count() by tostring(InitiatingProcessCommandLine)
+| top 20 by CommandCount
+| render columnchart

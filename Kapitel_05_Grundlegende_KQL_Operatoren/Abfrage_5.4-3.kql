@@ -1,0 +1,8 @@
+// Abfrage 5.4-3: Werkzeuge zum Auslesen von Anmeldedaten mit has_any aufspüren
+// Kapitel 5, Abschnitt 5.4: Filtern mit Listen
+
+// Befehlszeilen mit Werkzeugen zum Auslesen von Anmeldedaten
+DeviceProcessEvents
+| where TimeGenerated > ago(1d)
+| where ProcessCommandLine has_any ("mimikatz", "procdump", "sekurlsa")  // mindestens ein Begriff
+| project TimeGenerated, DeviceName, AccountName, ProcessCommandLine
