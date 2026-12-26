@@ -1,4 +1,4 @@
-// Abfrage 7.4-3: Erkennung von Lateral Movement (IPs)
+// Abfrage 7.4-3: Konten mit auffällig vielen IP-Adressen
 // Kapitel 7, Abschnitt 7.4: Praktische Anwendungsfälle für Sicherheitsanalysen
 
 // Konten mit erfolgreichen Anmeldungen von mehr als 5 IPs

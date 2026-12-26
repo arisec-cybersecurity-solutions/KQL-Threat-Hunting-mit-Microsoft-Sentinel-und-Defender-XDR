@@ -24,7 +24,7 @@
 | [7.3-3](Abfrage_7.3-3.kql) | Varianz der täglichen Anmeldungen (Tabelle SigninLogs) |
 | [7.4-1](Abfrage_7.4-1.kql) | Erkennung von Brute-Force-Angriffen (Tabelle SigninLogs) |
 | [7.4-2](Abfrage_7.4-2.kql) | Erkennung von Brute-Force-Angriffen (Tabelle SecurityEvent) |
-| [7.4-3](Abfrage_7.4-3.kql) | Erkennung von Lateral Movement (IPs) |
+| [7.4-3](Abfrage_7.4-3.kql) | Konten mit auffällig vielen IP-Adressen |
 | [7.4-4](Abfrage_7.4-4.kql) | Erkennung von Lateral Movement (Hosts) |
 | [7.4-5](Abfrage_7.4-5.kql) | Erkennung ungewöhnlicher Anmeldeorte |
 
