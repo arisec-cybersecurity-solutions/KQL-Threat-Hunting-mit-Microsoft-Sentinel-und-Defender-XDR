@@ -1,7 +1,7 @@
 // Kapitel 11: Abfragen, die im Buch keine eigene Nummer haben
 // Markiere immer nur eine Abfrage und führe sie dann aus.
 
-// Windows-Sicherheitsereignisse (10 Tag) als Kreisdiagramm
+// Windows-Sicherheitsereignisse (10 Tage) als Kreisdiagramm
 SecurityEvent
 | where TimeGenerated > ago(10d)
 | summarize EventCount = count() by EventIDString = tostring(EventID)
