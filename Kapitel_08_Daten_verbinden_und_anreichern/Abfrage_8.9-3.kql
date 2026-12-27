@@ -10,7 +10,7 @@ let suspiciousLogons = SecurityEvent
 let processCreations = SecurityEvent
 | where TimeGenerated > ago(1d)
 | where EventID == 4688 // Prozesserstellung
-| where Process in ("cmd.exe", "powershell.exe", "psexec.exe", "wmic.exe")
+| where Process in~ ("cmd.exe", "powershell.exe", "psexec.exe", "wmic.exe")
 | project ProcessTime = TimeGenerated, Computer, Account, Process, CommandLine;
 suspiciousLogons
 | join kind=inner (
