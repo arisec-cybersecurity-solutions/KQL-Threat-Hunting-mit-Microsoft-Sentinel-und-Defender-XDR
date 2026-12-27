@@ -3,7 +3,6 @@
 
 // NRT: Neue Benutzerkonten und Administrator-Rollenzuweisungen erkennen
 AuditLogs
-| where TimeGenerated > ago(5m)
 | where OperationName in ("Add user", "Add member to role")
 | mv-expand TargetResource = TargetResources
 | extend
