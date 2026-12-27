@@ -28,7 +28,7 @@ search "10.0.0.54"
 let Host = "win11.ari-lab01.de";
 let HostShort = "win11";
 let RemoteIPFilter = "10.0.0.54";
-let StartTime = datetime(2026-07-22T22:00:00);
+let StartTime = datetime(2026-07-22T20:00:00);
 let EndTime = datetime(2026-07-23T02:00:00);
 union isfuzzy=true
 (
