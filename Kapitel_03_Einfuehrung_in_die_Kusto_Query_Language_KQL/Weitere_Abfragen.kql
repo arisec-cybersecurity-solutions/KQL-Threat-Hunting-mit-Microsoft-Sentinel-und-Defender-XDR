@@ -9,6 +9,7 @@ SigninLogs
 
 // Die zehn Konten mit den meisten erfolgreichen Anmeldungen
 SigninLogs
+| where TimeGenerated > ago(7d)
 | where ResultType == "0"
 | summarize Count = count() by Identity
 | top 10 by Count desc
